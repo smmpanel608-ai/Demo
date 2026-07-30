@@ -1,0 +1,3586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADMIN PANEL</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  /* ================= LOGIN / REGISTER STYLES (unchanged from login.html) ================= */
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins', sans-serif;}
+  .login-view{
+    background:#000;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* BACKGROUND HALKA GLOW - THODA BAHUT */
+  .login-view::before{
+    content:'';
+    position:absolute;
+    width:100%;
+    height:100%;
+    background: radial-gradient(circle at 50% 50%, #00f0ff0d 0%, transparent 60%);
+    animation:pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+
+  .container{
+    width:90%;
+    max-width:380px;
+    background:#0a0a0a;
+    border-radius:20px;
+    padding:30px 25px;
+    text-align:center;
+    position:relative;
+    z-index:2;
+  }
+
+  /* 4 SIDES MEIN ALAG-ALAG LIGHT DAUDANA */
+  .container::before,
+  .container::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:20px;
+    padding:2px; /* border ki motai */
+    background:linear-gradient(90deg, transparent, #00f0ff, transparent);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    z-index:-1;
+  }
+  
+  /* TOP BORDER LIGHT */
+  .container::before{
+    animation: borderTop 4s linear infinite;
+  }
+  /* BOTTOM BORDER LIGHT */
+  .container::after{
+    background:linear-gradient(90deg, transparent, #7b2fff, transparent);
+    animation: borderBottom 4s linear infinite;
+    animation-delay:2s;
+  }
+
+  /* LEFT BORDER */
+  .container .border-left{
+    position:absolute;
+    top:0;left:0;
+    width:2px;height:100%;
+    background:linear-gradient(180deg, transparent, #00f0ff, transparent);
+    animation: borderLeft 4s linear infinite;
+    animation-delay:1s;
+    border-radius:20px;
+  }
+  /* RIGHT BORDER */
+  .container .border-right{
+    position:absolute;
+    top:0;right:0;
+    width:2px;height:100%;
+    background:linear-gradient(180deg, transparent, #7b2fff, transparent);
+    animation: borderRight 4s linear infinite;
+    animation-delay:3s;
+    border-radius:20px;
+  }
+
+  @keyframes borderTop{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+  @keyframes borderRight{0%{transform:translateY(-100%);}100%{transform:translateY(100%);}}
+  @keyframes borderBottom{0%{transform:translateX(100%);}100%{transform:translateX(-100%);}}
+  @keyframes borderLeft{0%{transform:translateY(100%);}100%{transform:translateY(-100%);}}
+
+  /* DASHBOARD KE LIYE */
+  .dashboard{max-width:90%;padding:0;}
+  .dashboard-content{background:#0a0a0a;border-radius:18px;padding:30px 25px;}
+
+  .shield{width:70px;height:70px;margin:0 auto 15px;position:relative;}
+  .shield::before{content:'';position:absolute;inset:0;border:2px dashed #00f0ff;border-radius:50%;animation:rotate 4s linear infinite;}
+  .shield svg{width:35px;height:35px;fill:#00f0ff;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 8px #00f0ff);}
+  @keyframes rotate{to{transform:rotate(360deg);}}
+
+  h1{color:#fff;font-size:24px;font-weight:800;letter-spacing:1px;}
+  h1 span{color:#00f0ff;text-shadow:0 0 10px #00f0ff;}
+  .sub-title{color:#aaa;font-size:11px;letter-spacing:2px;margin-bottom:25px;}
+
+  input{width:100%;background:#111;border:1px solid #222;color:#fff;padding:13px 15px;border-radius:10px;margin-bottom:12px;font-size:13px;outline:none;}
+  input:focus{border-color:#00f0ff;}
+
+  .btn{width:100%;padding:13px;border:none;border-radius:10px;background:#00f0ff;color:#000;font-weight:800;font-size:14px;cursor:pointer;margin:15px 0;}
+  .divider{color:#555;font-size:11px;margin:15px 0;}
+  .btn-google{width:100%;padding:12px;border:1px solid #333;border-radius:10px;background:#111;color:#fff;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;}
+  .btn-google img{width:18px;}
+  .links{margin-top:20px;font-size:12px;}
+  .links a{color:#00f0ff;text-decoration:none;font-weight:600;cursor:pointer;}
+  .links .gray{color:#777;}
+  .footer{color:#444;font-size:10px;margin-top:25px;}
+  .page{display:none;}.page.active{display:block;}
+  .dash-title{color:#fff;font-size:20px;margin-bottom:10px;}
+  .dash-card{background:#111;border:1px solid #222;border-radius:10px;padding:15px;margin:10px 0;text-align:left;color:#aaa;font-size:13px;}
+
+  /* ================= DASHBOARD STYLES (unchanged from Dashboard.html) ================= */
+  .dashboard-view{background:#0b0c10;color:#fff;display:flex;min-height:100vh;overflow-x:hidden;font-size:15px;}
+  
+  .dashboard-view::before{
+    content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+    background: radial-gradient(circle at 20% 20%, #00f0ff11 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, #0066ff11 0%, transparent 40%);
+    animation:glowMove 20s ease-in-out infinite alternate;z-index:-1;
+  }
+  @keyframes glowMove{0%{transform:rotate(0deg);}100%{transform:rotate(180deg);}}
+
+  .sidebar{width:260px;background:#0a0a0f;border-right:1px solid #1a1a2e;height:100vh;position:fixed;left:0;top:0;padding:20px 0;z-index:999;transition:0.3s;}
+  .sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:0 20px 20px;border-bottom:1px solid #1a1a2e;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-img{width:40px;height:40px;border-radius:50%;border:2px solid #00f0ff;padding:3px;box-shadow:0 0 10px #00f0ff55;}
+  .logo-text{font-size:18px;font-weight:800;background:linear-gradient(90deg,#00f0ff,#0066ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .close-btn{color:#888;font-size:20px;cursor:pointer;display:none;}
+  .menu{margin-top:15px;}
+  .menu-item{display:flex;align-items:center;gap:12px;padding:14px 20px;color:#aaa;text-decoration:none;font-size:14px;font-weight:500;transition:0.3s;position:relative;}
+  .menu-item i{width:20px;font-size:16px;}
+  .menu-item:hover{background:#111;color:#fff;}
+  .menu-item.active{background:linear-gradient(90deg,#00f0ff,#0066ff);color:#03100e;}
+  .menu-item.active::before{content:'';position:absolute;left:0;top:0;height:100%;width:4px;background:#fff;}
+  .menu-section{color:#555;font-size:11px;letter-spacing:1px;padding:20px 20px 10px;font-weight:700;}
+  .logout{color:#ff0040 !important;}
+
+  .main{margin-left:260px;padding:15px;width:100%;}
+
+  .dots{font-size:22px;color:#00f0ff;cursor:pointer;position:relative;line-height:1;}
+  .dot-menu{position:absolute;top:34px;right:0;background:#0a0a0f;border:1px solid #00f0ff;border-radius:10px;padding:8px 0;display:none;z-index:1600;box-shadow:0 0 25px #00f0ff55;min-width:180px;}
+  .dot-menu.active{display:block;}
+  .dot-menu a{display:flex;align-items:center;gap:10px;padding:10px 15px;color:#fff;text-decoration:none;font-size:13px;border-bottom:1px solid #111;}
+  .dot-menu a:hover{background:#111;color:#00f0ff;}
+
+  @keyframes glowPulse{0%,100%{box-shadow:0 0 20px currentColor;}50%{box-shadow:0 0 40px currentColor;}}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+
+  .card{background:#0a0a0f;border:2px solid #1a1a2e;border-radius:18px;padding:20px;margin-bottom:15px;animation:float 4s ease-in-out infinite;}
+  .balance-card{border-color:#00f0ff;color:#00f0ff;text-align:center;animation:glowPulse 2s infinite, float 3s ease-in-out infinite;}
+  .balance-label{color:#888;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;}
+  .balance-amount{font-size:40px;font-weight:800;margin:8px 0;text-shadow:0 0 20px #00f0ff;}
+  
+  .notice{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#aaa;}
+  .notice .left{display:flex;align-items:center;gap:10px;}
+  .notice .icon{background:#ff0040;color:#000;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;}
+  .lang-toggle{display:flex;gap:6px;}
+  .lang-btn{padding:5px 12px;background:#111;border:1px solid #222;border-radius:6px;color:#888;cursor:pointer;font-size:12px;}
+  .lang-btn.active{background:#00f0ff;color:#03100e;border-color:#00f0ff;}
+  
+  .update-card{border-color:#0066ff;color:#00aaff;text-align:center;animation:glowPulse 2.5s infinite, float 3.5s ease-in-out infinite;}
+  .update-card h3{font-size:16px;margin-bottom:5px;}
+  .update-card p{color:#888;font-size:12px;margin-bottom:12px;}
+  .btn-join{width:100%;padding:12px;background:linear-gradient(90deg,#0066ff,#00aaff);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer;font-size:14px;}
+  
+  .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .stat-card{animation:glowPulse 2s infinite, float 4s ease-in-out infinite;}
+  .stat-card:nth-child(2){animation-delay:0.5s;}
+  .stat-card:nth-child(3){animation-delay:1s;}
+  .stat-card:nth-child(4){animation-delay:1.5s;}
+  .stat-card.pink{border-color:#ff00ff;color:#ff00ff;}
+  .stat-card.cyan{border-color:#00f0ff;color:#00f0ff;}
+  .stat-card.orange{border-color:#ff8800;color:#ff8800;}
+  .stat-card.green{border-color:#00ff88;color:#00ff88;}
+  .stat-label{color:#888;font-size:12px;}
+  .stat-num{font-size:28px;font-weight:800;margin-top:5px;}
+  .stat-sub{color:#666;font-size:11px;margin-top:6px;}
+
+  .top-sellers h3{font-size:15px;margin-bottom:12px;color:#8b5cf5;}
+  .seller-row{display:grid;grid-template-columns:45px 1fr 80px;gap:12px;padding:10px 0;border-bottom:1px solid #111;font-size:13px;animation:float 5s ease-in-out infinite;}
+  .seller-row.header{color:#888;font-weight:600;border-bottom:1px solid #333;animation:none;font-size:12px;}
+  .role-tag{background:#ff0040;color:#000;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;text-align:center;}
+
+  .btn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .action-btn{background:#0a0a0f;border:2px solid #222;border-radius:15px;padding:18px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;animation:float 3s ease-in-out infinite, glowPulse 2.2s infinite;text-decoration:none;}
+  .action-btn .icon{font-size:22px;margin-bottom:6px;display:block;}
+  .btn-cyan{border-color:#00f0ff;color:#00f0ff;}
+  .btn-pink{border-color:#ff00ff;color:#ff00ff;}
+  .btn-green{border-color:#00ff88;color:#00ff88;}
+  .btn-orange{border-color:#ff8800;color:#ff8800;}
+  .btn-purple{border-color:#aa00ff;color:#aa00ff;}
+  .btn-yellow{border-color:#ffdd00;color:#ffdd00;}
+
+  /* Floating Telegram button — now wrapped in .fab-wrap so a rotating glow
+     ring can sit around it without touching the button's own look/behavior.
+     Reuses the existing `rotate` and `glowPulse` keyframes already defined
+     above (lines ~103/158), so this adds no new heavy animation cost. */
+  .fab-wrap{position:fixed;bottom:25px;right:25px;width:60px;height:60px;z-index:8500;}
+  .fab-ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:#00aaff;border-right-color:#0088cc;animation:rotate 3s linear infinite;pointer-events:none;}
+  .fab-ring::after{content:'';position:absolute;inset:-3px;border-radius:50%;color:#00aaff;animation:glowPulse 2.4s ease-in-out infinite;pointer-events:none;}
+  .fab{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:48px;height:48px;background:linear-gradient(135deg,#0088cc,#00aaff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;cursor:pointer;box-shadow:0 0 25px #0088cc55;animation:float 2s ease-in-out infinite;z-index:2;}
+
+  /* Full-screen Maintenance Mode page. Sits at z-index:8000 — above every
+     normal section/modal in the app (highest existing z-index elsewhere is
+     3000) but below .fab-wrap (8500), so the floating Telegram button stays
+     visible/clickable per the requirement. Reuses the existing `float` and
+     `rotate` keyframes, so no new animation cost is introduced. */
+  .maintenance-overlay{display:none;position:fixed;inset:0;z-index:8000;background:radial-gradient(circle at 50% 30%,#1a0a2e 0%,#05050a 75%);align-items:center;justify-content:center;padding:24px;text-align:center;}
+  .maintenance-box{max-width:420px;}
+  .maintenance-icon{font-size:52px;margin-bottom:16px;animation:float 2.4s ease-in-out infinite;}
+  .maintenance-title{font-size:22px;font-weight:800;color:#fff;margin-bottom:12px;letter-spacing:0.3px;}
+  .maintenance-message{font-size:14px;color:#999;line-height:1.7;white-space:pre-line;}
+  .maintenance-spinner{width:40px;height:40px;border:4px solid #2a2a3d;border-top-color:#8b5cf5;border-radius:50%;margin:26px auto 0;animation:rotate 1s linear infinite;}
+  .maintenance-admin-link{margin-top:30px;font-size:11px;color:#3a3a4a;cursor:pointer;text-decoration:underline;display:inline-block;}
+  .maintenance-admin-link:hover{color:#8b5cf5;}
+
+  @media(max-width:768px){
+    .sidebar{left:-260px;}
+    .sidebar.active{left:0;}
+    .main{margin-left:0;}
+    .close-btn{display:block;}
+  }
+
+  /* =====================================================================
+     GLOBAL FIXED HEADER — persists above the login view AND the dashboard.
+     Left: menu icon (☰) → toggles the sidebar. Right: brand logo + a
+     profile badge (both requested on the right side).
+     ===================================================================== */
+  .app-header{
+    position:fixed;
+    top:0; left:0; right:0;
+    height:58px;
+    z-index:1500;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 16px;
+    background:#0b0c10;
+    border-bottom:1px solid rgba(0,240,255,0.25);
+    box-shadow:0 0 20px rgba(0,240,255,0.10), 0 2px 12px rgba(0,0,0,0.5);
+  }
+  .app-header .menu-btn{
+    width:38px;height:38px;
+    display:flex;align-items:center;justify-content:center;
+    background:#0a0a0f;
+    border:1px solid rgba(0,240,255,0.4);
+    border-radius:9px;
+    color:#00f0ff;
+    font-size:16px;
+    cursor:pointer;
+    box-shadow:0 0 10px rgba(0,240,255,0.25);
+    transition:0.2s;
+  }
+  .app-header .menu-btn:hover{ box-shadow:0 0 16px rgba(0,240,255,0.5); background:#0d1216; }
+  .app-header .header-right{ display:flex; align-items:center; gap:12px; }
+  .app-header .dots{ display:flex; align-items:center; }
+  .app-header .brand{ display:flex; align-items:center; gap:9px; }
+  .app-header .brand-text{ font-size:14px; font-weight:800; color:#fff; letter-spacing:0.5px; }
+  .app-header .brand-text b{ color:#00f0ff; text-shadow:0 0 10px rgba(0,240,255,0.6); }
+  .app-header .profile-badge{
+    width:36px;height:36px;
+    border-radius:50%;
+    border:2px solid #00f0ff;
+    box-shadow:0 0 10px rgba(0,240,255,0.5);
+    padding:2px;
+    cursor:pointer;
+    background:#0a0a0f;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .app-header .profile-badge img{ width:100%;height:100%;border-radius:50%;object-fit:cover; }
+
+  /* push page content below the fixed header */
+  .login-view{ padding-top:58px; box-sizing:border-box; }
+  .dashboard-view .sidebar{ top:58px; height:calc(100vh - 58px); }
+  .dashboard-view .main{ padding-top:74px; }
+  @media(max-width:768px){
+    .dashboard-view .sidebar{ top:0; height:100vh; }
+  }
+
+  /* =====================================================================
+     SEARCH PRODUCT + FILTER DASHBOARD — new sections on the Buy Keys page.
+     ===================================================================== */
+  .filter-heading{
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:0.06em;
+    color:#00f0ff;
+    text-shadow:0 0 10px rgba(0,240,255,0.5);
+    margin:18px 0 10px;
+    text-transform:uppercase;
+  }
+  .filter-heading:first-child{ margin-top:0; }
+  .dash-search-wrap{ position:relative; margin-bottom:6px; }
+  .dash-search-wrap i{
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    color:rgba(0,240,255,0.7); font-size:13px; pointer-events:none;
+  }
+  .dash-search-wrap input.finput{ padding-left:38px; }
+  .filter-sub-label{
+    color:#666; font-size:10.5px; font-weight:700; letter-spacing:0.15em;
+    text-transform:uppercase; margin:14px 0 8px;
+  }
+  .tab-bar{ scrollbar-width:none; }
+  .tab-bar::-webkit-scrollbar{ display:none; }
+  .cat-tab.active{ box-shadow:0 0 14px rgba(0,240,255,0.55), inset 0 0 8px rgba(0,240,255,0.25); }
+
+  /* ===================== NEW CODE WIDGET STYLES (from your buykeys.html, renamed to avoid clashing with .btn/.container/keyframes already used above) ===================== */
+  .newcode-box{width:100%;max-width:350px;background:#0a0a0a;border-radius:14px;border:2px solid #7b2fff;box-shadow:0 0 15px #7b2fff44;padding:8px;margin-top:4px;}
+  /* Wrapper that holds one .newcode-box per product, stacked one below another. */
+  #productDetailBox{display:flex;flex-direction:column;align-items:center;gap:16px;}
+
+  .newcode-box .top-bar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+  .newcode-box .tag{padding:5px 10px;border-radius:8px;font-size:11px;font-weight:600;animation:ncfloat 2s ease-in-out infinite;}
+  .newcode-box .tag.root{background:#2a1a4d;color:#a78bfa;animation-delay:0.2s;}
+  .newcode-box .tag.ff{background:#3d1f00;color:#ffb700;animation-delay:0.4s;}
+
+  .newcode-box .video-box{position:relative;border-radius:12px;overflow:hidden;border:1px solid #00f0ff;box-shadow:0 0 10px #00f0ff44;aspect-ratio:16/9;background:#000;}
+  .newcode-box .video-box img.thumbnail{width:100%;height:100%;object-fit:cover;display:block;}
+  .newcode-box .video-box video{width:100%;height:100%;object-fit:cover;display:none;}
+
+  .newcode-box .control-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:55px;height:55px;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);border:2px solid #00f0ff;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 15px #00f0ff44;animation:ncpulse 1.5s infinite;z-index:2;}
+  .newcode-box .control-btn.hide{opacity:0;pointer-events:none;}
+  .newcode-box .control-btn.play::after{content:'';border-left:16px solid #00f0ff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:2px;}
+  .newcode-box .control-btn.pause::after{content:'';width:6px;height:18px;background:#00f0ff;margin-right:3px;box-shadow:8px 0 0 #00f0ff;}
+  .newcode-box .glow-border{position:absolute;inset:-1px;border-radius:12px;background:linear-gradient(45deg,#7b2fff,#00f0ff,#ff00ff);z-index:-1;filter:blur(5px);opacity:0.4;}
+
+  /* Video loading spinner — shown while the object URL/metadata is being resolved, so the
+     control button doesn't sit there doing nothing (which looked like a "black screen" freeze). */
+  .newcode-box .video-spinner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border:3px solid #00f0ff33;border-top-color:#00f0ff;border-radius:50%;animation:ncspin 0.8s linear infinite;z-index:3;display:none;}
+  .newcode-box .video-spinner.show{display:block;}
+  @keyframes ncspin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+  /* Playback-error fallback — replaces a silently-stuck black frame with an explicit,
+     actionable message when the browser truly cannot decode the uploaded file. */
+  .newcode-box .video-error{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;background:#000;color:#ff6b6b;font-size:12px;z-index:3;}
+  .newcode-box .video-error.show{display:flex;}
+  .newcode-box .video-error i{font-size:22px;}
+
+  .newcode-box .newcode-title{text-align:center;font-size:15px;font-weight:800;margin:10px 0;color:#fff;text-shadow:0 0 6px #7b2fff;animation:ncglow 2s ease-in-out infinite;}
+  .newcode-box [id^="featureList"] .feature{background:#111;border-left:3px solid #00f0ff;padding:9px;margin:6px 0;border-radius:6px;display:flex;align-items:center;gap:7px;font-weight:500;font-size:13px;animation:ncslideIn 0.5s ease;}
+  .newcode-box [id^="featureList"] .feature::before{content:'✓';color:#00f0ff;font-weight:800;font-size:15px;}
+
+  .newcode-box .nc-btn-row{display:flex;gap:6px;margin:10px 0;}
+  .newcode-box .nc-btn{flex:1;padding:9px;border-radius:8px;border:none;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;animation:ncshake 3s ease-in-out infinite;}
+  .newcode-box .nc-btn:nth-child(1){animation-delay:0s;}
+  .newcode-box .nc-btn:nth-child(2){animation-delay:0.5s;}
+  .newcode-box .nc-btn.blue{background:transparent;border:1px solid #00f0ff;color:#00f0ff;}
+  .newcode-box .nc-btn.red{background:transparent;border:1px solid #ff0040;color:#ff0040;}
+
+  .newcode-box .nc-btn.buy-reseller{width:100%;padding:10px;background:linear-gradient(90deg,#7b2fff,#ff00ff);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;margin-bottom:7px;animation:ncshake 2.5s ease-in-out infinite;}
+
+  .newcode-box .price-section{display:none;animation:ncslideDown 0.3s ease;}
+  .newcode-box .price-section.show{display:block;}
+  .newcode-box [id^="priceList"] .price-card, .newcode-box .qc-price-list .price-card{background:#111;padding:9px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin:6px 0;border:1px solid #1a1a1a;animation:ncfloat 2.5s ease-in-out infinite;gap:5px;}
+  .newcode-box .price-info{font-size:12px;flex:1;}
+  .newcode-box .price-info b{font-size:14px;color:#00f0ff;}
+
+  .newcode-box .qty-box{display:flex;align-items:center;gap:4px;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:5px;padding:2px;}
+  .newcode-box .qty-btn{background:#2a2a2a;border:none;color:#00f0ff;width:22px;height:22px;border-radius:4px;font-weight:800;cursor:pointer;font-size:13px;transition:0.2s;}
+  .newcode-box .qty-btn:hover{background:#00f0ff;color:#000;}
+  .newcode-box .qty-input{background:transparent;border:none;color:#fff;width:28px;text-align:center;font-weight:700;font-size:12px;-moz-appearance:textfield;padding:0;margin:0;border-radius:0;outline:none;}
+  .newcode-box .qty-input::-webkit-outer-spin-button,
+  .newcode-box .qty-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+
+  .newcode-box .buy-btn{
+      background:linear-gradient(135deg,#ff00ff,#7b2fff);
+      border:none;color:#fff;padding:7px 10px;border-radius:6px;font-weight:800;cursor:pointer;
+      font-size:12px;white-space:nowrap;box-shadow:0 0 5px #ff00ff33;
+      animation:ncshake 2s ease-in-out infinite;
+      transition:0.3s;
+    }
+  .newcode-box .buy-btn:hover{transform:scale(1.05);box-shadow:0 0 8px #ff00ff;}
+
+  @keyframes ncshake{0%,100%{transform:translateX(0);}25%{transform:translateX(1px);}50%{transform:translateX(-1px);}75%{transform:translateX(1px);}}
+  @keyframes ncfloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
+  @keyframes ncpulse{0%,100%{box-shadow:0 0 10px #00f0ff44;}50%{box-shadow:0 0 18px #00f0ff44;}}
+  @keyframes ncglow{0%,100%{text-shadow:0 0 6px #7b2fff;}50%{text-shadow:0 0 12px #7b2fff;}}
+  @keyframes ncslideDown{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes ncslideIn{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
+
+  /* ===================== NEW: functional-section shared styles ===================== */
+  .section-title{font-size:18px;font-weight:800;margin-bottom:14px;color:#fff;display:flex;align-items:center;gap:10px;}
+  .section-title i{color:#8b5cf5;}
+  .back-link{color:#8b5cf5;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;}
+  .back-link:hover{text-decoration:underline;}
+
+  .field-label{color:#888;font-size:12px;margin:10px 0 6px;display:block;font-weight:600;}
+  select.finput{width:100%;background:#111;border:1px solid #222;color:#fff;padding:12px 14px;border-radius:10px;font-size:13px;outline:none;}
+  textarea.finput{width:100%;background:#111;border:1px solid #222;color:#fff;padding:12px 14px;border-radius:10px;font-size:13px;outline:none;resize:vertical;min-height:80px;font-family:inherit;}
+  input.finput{width:100%;background:#111;border:1px solid #222;color:#fff;padding:12px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:0;}
+  input.finput:focus, select.finput:focus, textarea.finput:focus{border-color:#8b5cf5;}
+  .form-row{margin-bottom:12px;}
+  .btn-solid{background:linear-gradient(90deg,#8b5cf5,#a855f7);border:none;color:#fff;font-weight:800;padding:12px 18px;border-radius:10px;cursor:pointer;font-size:13px;}
+  .btn-solid:hover{opacity:0.92;}
+  .btn-outline{background:transparent;border:1px solid #333;color:#ccc;font-weight:700;padding:10px 16px;border-radius:10px;cursor:pointer;font-size:12px;}
+  .btn-danger{background:transparent;border:1px solid #ff0040;color:#ff0040;font-weight:700;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:11px;}
+  .btn-mini{background:#161622;border:1px solid #2a2a3d;color:#00f0ff;font-weight:700;padding:6px 10px;border-radius:7px;cursor:pointer;font-size:11px;margin-right:6px;}
+  .btn-mini:hover{background:#8b5cf5;color:#fff;}
+
+  .data-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .data-table th{text-align:left;color:#888;padding:9px 8px;border-bottom:1px solid #222;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;}
+  .data-table td{padding:10px 8px;border-bottom:1px solid #141420;color:#ddd;vertical-align:middle;}
+  .table-wrap{overflow-x:auto;}
+  .empty-row{color:#666;text-align:center;padding:25px 0;font-size:13px;}
+
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:0.5px;}
+  .badge.pending{background:#3d2f00;color:#ffdd00;}
+  .badge.approved,.badge.open{background:#003d1f;color:#00ff88;}
+  .badge.rejected,.badge.closed{background:#3d0010;color:#ff0040;}
+  .badge.admin{background:#2a0f4d;color:#c084fc;}
+  .badge.reseller{background:#003d3d;color:#00f0ff;}
+  .badge.user{background:#1a1a1a;color:#999;}
+  .badge.banned{background:#3d0010;color:#ff0040;}
+
+  .tab-bar{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;}
+  .tab-btn{background:#0a0a0f;border:1px solid #222;color:#999;padding:9px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .tab-btn.active{background:linear-gradient(90deg,#8b5cf5,#a855f7);color:#fff;border-color:transparent;}
+  .admin-pane{display:none;}
+  .admin-pane.active{display:block;}
+
+  /* Product category filter tabs (Buy Keys page) — visually distinct (cyan) from
+     admin tab-bar (purple) and uses its own class so showAdminTab()'s
+     querySelectorAll('.tab-btn') never touches these. */
+  .cat-tab{background:#0a0a0f;border:1px solid #222;color:#999;padding:9px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .cat-tab.active{background:linear-gradient(90deg,#00c2ff,#00f0ff);color:#0a0a0f;border-color:transparent;}
+
+  /* Admin → Manage Categories */
+  .cat-row{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+  .cat-row .finput{margin-bottom:0;}
+
+  /* Admin → Product form category chips — same visual language as the
+     user-facing Product Page category filter (.cat-tab / .cat-tab.active),
+     just wrapped so many chips can select simultaneously (multi-select)
+     instead of the single-select tab row on the Product Page. The
+     underlying <input type="checkbox"> stays in the DOM (hidden) so the
+     existing save/read logic (#pfCategoryBox input[type="checkbox"]:checked)
+     keeps working unchanged. */
+  .pf-category-box{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+  .pf-cat-chip{display:inline-flex;align-items:center;background:#0a0a0f;border:1px solid #222;color:#999;padding:9px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;user-select:none;}
+  .pf-cat-chip.checked{background:linear-gradient(90deg,#00c2ff,#00f0ff);color:#0a0a0f;border-color:transparent;}
+  .pf-cat-chip input{display:none;}
+
+  .product-grid{display:flex;flex-direction:column;gap:10px;}
+  .product-menu-item{background:#0a0a0f;border:2px solid #1a1a2e;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:0.2s;position:relative;}
+  .product-menu-item:hover{border-color:#00f0ff;box-shadow:0 0 14px #00f0ff33;}
+  .product-menu-item .pm-icon{width:46px;height:46px;flex-shrink:0;border-radius:10px;background:linear-gradient(135deg,#00f0ff22,#0066ff22);border:1px solid #00f0ff55;display:flex;align-items:center;justify-content:center;font-size:18px;color:#00f0ff;}
+  .product-menu-item .pm-body{flex:1;min-width:0;}
+  .product-menu-item .pm-title{font-size:13px;font-weight:700;color:#fff;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .product-menu-item .pm-from{font-size:11px;color:#00f0ff;margin-top:3px;font-weight:700;}
+  .product-menu-item .pm-off{font-size:10px;color:#666;margin-top:2px;}
+  .product-menu-item .pm-chevron{color:#8b5cf5;font-size:16px;flex-shrink:0;}
+  .product-menu-item.sold-out{opacity:0.55;cursor:not-allowed;}
+  .product-menu-item.sold-out:hover{border-color:#1a1a2e;box-shadow:none;}
+  .pm-sold-tag{font-size:9px;font-weight:800;color:#ff0040;letter-spacing:0.5px;margin-top:2px;}
+
+  .qr-wrap{background:#fff;border-radius:12px;padding:14px;display:flex;justify-content:center;margin:14px 0;}
+  .copy-row{display:flex;align-items:center;gap:8px;background:#111;border:1px solid #222;border-radius:10px;padding:10px 12px;margin:8px 0;}
+  .copy-row span{flex:1;font-size:12px;color:#ccc;word-break:break-all;}
+  .copy-row i{color:#8b5cf5;cursor:pointer;}
+
+  .bell-wrap{position:relative;}
+  .notif-badge{position:absolute;top:-6px;right:-6px;background:#ff0040;color:#fff;font-size:10px;font-weight:800;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;}
+  /* Header notification dot removed per design request — kept in the DOM (hidden)
+     so existing JS that reads/writes #notifBadge keeps working without errors. */
+  .app-header .notif-badge{display:none !important;}
+  .notif-item{background:#111;border-left:3px solid #8b5cf5;padding:12px;border-radius:8px;margin-bottom:8px;}
+  .notif-item .n-time{color:#666;font-size:11px;margin-top:6px;}
+
+  .ticket-item{background:#111;border:1px solid #1a1a1a;border-radius:10px;padding:12px;margin-bottom:10px;}
+  .ticket-item .t-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .ticket-item .t-subject{font-weight:700;color:#fff;font-size:13px;}
+  .ticket-item .t-msg{color:#aaa;font-size:12px;margin-top:6px;}
+  .ticket-item .t-reply{background:#0a0a1a;border-left:3px solid #00ff88;padding:8px 10px;border-radius:6px;margin-top:8px;font-size:12px;color:#00ff88;}
+
+  .price-row-admin{display:flex;gap:6px;margin-bottom:8px;align-items:center;}
+  .price-row-admin input{margin-bottom:0;}
+  .price-row-admin .rm-price{background:transparent;border:1px solid #ff0040;color:#ff0040;border-radius:6px;padding:0 10px;cursor:pointer;}
+
+  .stat-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px;}
+
+  /* ===================== NEW: file upload widgets ===================== */
+  .upload-box{border:2px dashed #2a2a3d;border-radius:12px;padding:14px;text-align:center;cursor:pointer;background:#0d0d14;transition:0.2s;position:relative;}
+  .upload-box:hover{border-color:#8b5cf5;}
+  .upload-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .upload-box .up-icon{font-size:22px;color:#8b5cf5;margin-bottom:6px;display:block;}
+  .upload-box .up-text{color:#888;font-size:12px;}
+  .upload-preview{margin-top:10px;display:none;}
+  .upload-preview.show{display:block;}
+  .upload-preview img{max-width:100%;max-height:140px;border-radius:8px;display:block;margin:0 auto;}
+  .upload-preview video{max-width:100%;max-height:140px;border-radius:8px;display:block;margin:0 auto;}
+  .upload-clear{color:#ff0040;font-size:11px;cursor:pointer;text-align:center;margin-top:6px;display:none;}
+  .upload-clear.show{display:block;}
+  .or-sep{color:#555;font-size:11px;text-align:center;margin:8px 0;}
+
+  /* ===================== NEW: key-stock textarea ===================== */
+  .price-row-admin{flex-wrap:wrap;}
+  .stock-box{width:100%;margin-top:6px;}
+  .stock-box textarea{width:100%;background:#0d0d14;border:1px solid #222;color:#00f0ff;padding:8px 10px;border-radius:8px;font-size:11px;font-family:'Courier New',monospace;resize:vertical;min-height:56px;outline:none;}
+  .stock-box textarea:focus{border-color:#8b5cf5;}
+  .stock-count{color:#666;font-size:10px;margin-top:3px;}
+  .stock-count b{color:#00ff88;}
+
+  /* ===================== NEW: purchase confirmation modal ===================== */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:2000;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.show{display:flex;}
+  .modal-box{background:#0a0a0f;border:2px solid #00ff88;border-radius:16px;box-shadow:0 0 30px #00ff8844;padding:24px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;}
+  .modal-box.wide{max-width:640px;border-color:#8b5cf5;box-shadow:0 0 30px #8b5cf544;}
+  .modal-box .m-icon{font-size:40px;text-align:center;color:#00ff88;margin-bottom:8px;}
+  .modal-box h2{text-align:center;color:#fff;font-size:18px;margin-bottom:4px;}
+  .modal-box .m-sub{text-align:center;color:#888;font-size:12px;margin-bottom:16px;}
+  .modal-summary{background:#111;border:1px solid #222;border-radius:10px;padding:12px 14px;font-size:12px;color:#ccc;margin-bottom:14px;}
+  .modal-summary div{display:flex;justify-content:space-between;padding:3px 0;}
+  .modal-summary b{color:#fff;}
+  .key-list{max-height:220px;overflow-y:auto;margin-bottom:12px;}
+  .key-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#111;border:1px solid #00f0ff44;border-radius:8px;padding:9px 12px;margin-bottom:7px;}
+  .key-chip span{font-family:'Courier New',monospace;color:#00f0ff;font-size:12px;word-break:break-all;}
+  .key-chip i{color:#8b5cf5;cursor:pointer;flex-shrink:0;}
+  .key-chip i:hover{color:#fff;}
+  .modal-btn-row{display:flex;gap:10px;}
+  .modal-btn-row button{flex:1;}
+  .btn-copy-all{background:linear-gradient(90deg,#00f0ff,#8b5cf5);border:none;color:#000;font-weight:800;padding:11px;border-radius:10px;cursor:pointer;font-size:12px;}
+  .btn-close-modal{background:transparent;border:1px solid #333;color:#ccc;font-weight:700;padding:11px;border-radius:10px;cursor:pointer;font-size:12px;}
+
+  /* ===================== NEW: admin key search ===================== */
+  .search-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px;}
+  .search-row input,.search-row select{margin-bottom:0;}
+  .mini-copy{color:#8b5cf5;cursor:pointer;margin-left:6px;}
+  .mini-copy:hover{color:#fff;}
+
+  /* =====================================================================
+     BROADCAST BANNER — top-of-screen toast used for global notifications
+     (purchase result, low balance, etc). Fixed to the viewport so it
+     floats above whichever section/page is currently visible, and above
+     modals too (higher z-index than .modal-overlay).
+     ===================================================================== */
+  #broadcastStack{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:3000;width:100%;max-width:440px;padding:0 14px;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+  .broadcast{pointer-events:auto;background:#0a0a0f;border-radius:12px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,0.5);border:1px solid #222;transform:translateY(-140%);opacity:0;transition:transform 0.35s cubic-bezier(.34,1.56,.64,1), opacity 0.3s;}
+  .broadcast.show{transform:translateY(0);opacity:1;}
+  .broadcast.success{border-color:#00ff8866;box-shadow:0 8px 30px rgba(0,255,136,0.15);}
+  .broadcast.error{border-color:#ff004066;box-shadow:0 8px 30px rgba(255,0,64,0.15);}
+  .broadcast .b-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+  .broadcast.success .b-icon{color:#00ff88;}
+  .broadcast.error .b-icon{color:#ff0040;}
+  .broadcast .b-body{flex:1;min-width:0;}
+  .broadcast .b-title{color:#fff;font-weight:800;font-size:13px;margin-bottom:2px;}
+  .broadcast .b-msg{color:#aaa;font-size:12px;line-height:1.4;}
+  .broadcast .b-actions{display:flex;gap:8px;margin-top:9px;}
+  .broadcast .b-action-btn{background:linear-gradient(90deg,#8b5cf5,#a855f7);border:none;color:#fff;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:11px;}
+  .broadcast .b-close{background:none;border:none;color:#666;cursor:pointer;font-size:14px;flex-shrink:0;padding:0;line-height:1;}
+  .broadcast .b-close:hover{color:#fff;}
+
+  /* ===================== NEW: reseller / custom pricing badges ===================== */
+  .price-tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:9px;font-weight:800;letter-spacing:0.3px;margin-left:6px;vertical-align:middle;}
+  .price-tag.reseller{background:#003d3d;color:#00f0ff;}
+  .price-tag.custom{background:#2a0f4d;color:#c084fc;}
+  .price-strike{color:#666;text-decoration:line-through;font-size:11px;margin-right:5px;}
+  .pm-badge{position:absolute;top:-8px;right:10px;background:rgba(0,240,255,0.15);border:1px solid #00f0ff88;color:#00f0ff;font-size:9px;font-weight:800;padding:3px 8px;border-radius:6px;z-index:2;backdrop-filter:blur(3px);}
+
+  /* ===================== NEW: user management modal ===================== */
+  .um-section{background:#111;border:1px solid #222;border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+  .um-section h4{font-size:12px;color:#8b5cf5;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;}
+  .um-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+  .um-row label{color:#888;font-size:11px;min-width:70px;}
+  .um-row input,.um-row select{flex:1;min-width:120px;}
+  .um-price-table{width:100%;font-size:11px;border-collapse:collapse;}
+  .um-price-table th{text-align:left;color:#777;padding:6px 4px;border-bottom:1px solid #222;font-size:10px;text-transform:uppercase;}
+  .um-price-table td{padding:6px 4px;border-bottom:1px solid #181822;color:#ccc;}
+  .um-price-table input{width:90px;padding:6px 8px;font-size:11px;margin:0;}
+  .um-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .um-header h2{font-size:16px;color:#fff;}
+  .um-header .um-close{background:none;border:none;color:#888;font-size:20px;cursor:pointer;}
+  .um-header .um-close:hover{color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- ======================= GLOBAL FIXED HEADER (persists above login + dashboard) ======================= -->
+<header class="app-header">
+  <button class="menu-btn" onclick="toggleSidebar()" aria-label="Open menu"><i class="fa fa-bars"></i></button>
+  <div class="header-right">
+    <div class="brand">
+      <span class="brand-text">ADMIN <b>PANEL</b></span>
+    </div>
+    <button class="profile-badge" onclick="showSection('profileSection')" aria-label="Profile">
+      <img src="https://i.imgur.com/8Km9tLL.png" alt="profile">
+    </button>
+    <div class="dots bell-wrap" onclick="toggleDotMenu()">⋮<span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+      <div class="dot-menu" id="dotMenu">
+        <a href="#" onclick="showSection('storySection'); return false;"><i class="fa fa-book"></i> Story</a>
+        <a href="#" onclick="showSection('settingsSection'); return false;"><i class="fa fa-gear"></i> Settings</a>
+        <a href="#" onclick="showSection('notificationsSection'); return false;"><i class="fa fa-bell"></i> Notifications</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Global broadcast toast stack — floats above every section and modal. Populated by showBroadcast(). -->
+<div id="broadcastStack"></div>
+
+<!-- Full-screen Maintenance Mode overlay — hidden by default, shown/hidden by applyMaintenanceMode()
+     based on Admin Panel → Site Settings → Maintenance Mode. Sits above everything except the
+     floating Telegram button (see .fab-wrap z-index), and never shows for a logged-in admin. -->
+<div class="maintenance-overlay" id="maintenanceOverlay">
+  <div class="maintenance-box">
+    <div class="maintenance-icon">🛠️</div>
+    <div class="maintenance-title" id="maintTitle">⚠️ Bot Under Maintenance</div>
+    <div class="maintenance-message" id="maintMessage">We are currently updating the system.
+Please try again later.</div>
+    <div class="maintenance-spinner" aria-hidden="true"></div>
+    <div class="maintenance-admin-link" onclick="dismissMaintenanceForAdminLogin()">Admin? Login here</div>
+  </div>
+</div>
+
+<!-- ======================= LOGIN / REGISTER VIEW (from login.html) ======================= -->
+<div class="login-view" id="loginView">
+  <div class="container" id="mainContainer">
+    <div class="border-left"></div>
+    <div class="border-right"></div>
+
+    <!-- PAGE 1: LOGIN -->
+    <div class="page active" id="loginPage">
+      <div class="shield">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      </div>
+      <h1>ADMIN <span>PANEL</span></h1>
+      <p class="sub-title">AUTHORIZE ACCESS</p>
+      
+      <form id="loginForm" onsubmit="validateLogin(); return false;">
+        <input type="text" id="loginUsername" placeholder="USER NAME" required>
+        <input type="password" id="loginPassword" placeholder="PASSWORD" required>
+        <button type="submit" class="btn">LOGIN NOW</button>
+      </form>
+      
+      <div class="divider">OR LOGIN WITH</div>
+      <button type="button" class="btn-google" onclick="handleGoogleLogin()"><img src="https://www.google.com/favicon.ico"> LOG IN WITH GOOGLE</button>
+      
+      <div class="links">
+        <a onclick="handleForgotPassword()">Forgot Password?</a> <span class="gray">|</span> <a onclick="handleChangeGmail()">Change Gmail</a><br><br>
+        <span class="gray">New User ?</span> <a onclick="showPage('register')">Create Account</a>
+      </div>
+      <div class="footer">© 2026 ADMIN PANEL SYSTEM</div>
+    </div>
+
+    <!-- PAGE 2: REGISTER -->
+    <div class="page" id="registerPage">
+      <div class="shield">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      </div>
+      <h1>ADMIN <span>PANEL</span></h1>
+      <p class="sub-title">CREATE ACCOUNT</p>
+      
+      <form onsubmit="registerUser(); return false;">
+        <input type="text" id="regUsername" placeholder="USER NAME" required>
+        <input type="email" id="regEmail" placeholder="EMAIL ADDRESS" required>
+        <input type="password" id="regPassword" placeholder="PASSWORD" required>
+        <input type="password" id="regConfirmPassword" placeholder="CONFIRM PASSWORD" required>
+        <input type="text" id="regReferralCode" placeholder="REFERRAL CODE (optional)">
+        <button type="submit" class="btn">REGISTER NOW</button>
+      </form>
+      
+      <div class="links">
+        <a onclick="showPage('login')">Already Member? Login Now</a>
+      </div>
+      <div class="footer">© 2026 ADMIN PANEL SYSTEM</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= DASHBOARD VIEW (from Dashboard.html) ======================= -->
+<div class="dashboard-view" id="dashboardView" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <img src="https://i.imgur.com/8Km9tLL.png" class="logo-img" alt="logo">
+        <div class="logo-text">ADMIN PANEL</div>
+      </div>
+      <i class="fa fa-times close-btn" onclick="toggleSidebar()"></i>
+    </div>
+    
+    <div class="menu">
+      <a href="#" class="menu-item active" id="navDashboard" onclick="showSection('dashboardHome'); return false;"><i class="fa fa-gauge"></i> Dashboard</a>
+      <a href="#" class="menu-item" id="navDeposit" onclick="showSection('depositSection'); return false;"><i class="fa fa-wallet"></i> Deposit</a>
+      <a href="#" class="menu-item" id="navBuyKeys" onclick="showSection('newCodeSection'); return false;"><i class="fa fa-cart-shopping"></i> Buy Keys</a>
+      <a href="#" class="menu-item" id="navMyKeys" onclick="showSection('myKeysSection'); return false;"><i class="fa fa-key"></i> My Keys</a>
+      <a href="#" class="menu-item" id="navHistory" onclick="showSection('historySection'); return false;"><i class="fa fa-clock-rotate-left"></i> History</a>
+      <a href="#" class="menu-item" id="navRefer" onclick="showSection('referSection'); return false;"><i class="fa fa-users"></i> Refer And Earn Money</a>
+      <a href="#" class="menu-item" id="navSupport" onclick="showSection('supportSection'); return false;"><i class="fa fa-ticket"></i> Support Tickets</a>
+      
+      <div class="menu-section">SETTINGS</div>
+      <a href="#" class="menu-item" id="navProfile" onclick="showSection('profileSection'); return false;"><i class="fa fa-user"></i> My Profile</a>
+      <a href="#" class="menu-item" id="navAdmin" onclick="showSection('adminSection'); return false;" style="display:none;"><i class="fa fa-crown"></i> Admin Panel</a>
+      <a href="#" class="menu-item logout" onclick="exitToLogin(); return false;"><i class="fa fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD HOME CONTENT (unchanged, now wrapped so it can be hidden) -->
+    <div id="dashboardHome">
+      <!-- BALANCE -->
+      <div class="card balance-card">
+        <div class="balance-label">RESELLER BALANCE:</div>
+        <div class="balance-amount" id="balanceAmount">₹0.00</div>
+      </div>
+
+      <!-- NOTICE -->
+      <div class="card notice">
+        <div class="left">
+          <div class="icon">!</div>
+          <div id="noticeText">Keep 500+ balance for account safety.</div>
+        </div>
+        <div class="lang-toggle">
+          <div class="lang-btn active" onclick="setLang('en')" id="langBtnEn">EN</div>
+          <div class="lang-btn" onclick="setLang('hi')" id="langBtnHi">HI</div>
+        </div>
+      </div>
+
+      <!-- UPDATE -->
+      <div class="card update-card">
+        <h3>RESELLERS ALL UPDATE CHECK</h3>
+        <p>New Update Group Join</p>
+        <a href="#" id="telegramGroupLink" target="_blank"><button class="btn-join">JOIN NOW</button></a>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="card stat-card pink"><div class="stat-label">TODAY SALES</div><div class="stat-num" id="statTodaySales">0</div><div class="stat-sub" id="statTodaySub">U:0 R:0 Mr:0</div></div>
+        <div class="card stat-card cyan"><div class="stat-label">MY USERS</div><div class="stat-num" id="statMyUsers">0</div></div>
+        <div class="card stat-card orange"><div class="stat-label">MONTH SELL</div><div class="stat-num" id="statMonthSales">0</div><div class="stat-sub" id="statMonthSub">U:0 R:0 Mr:0</div></div>
+        <div class="card stat-card green"><div class="stat-label">MY RESELLERS</div><div class="stat-num" id="statMyResellers">0</div></div>
+      </div>
+
+      <!-- TOP SELLERS -->
+      <div class="card top-sellers">
+        <h3>5 TOP SELLERS</h3>
+        <div class="seller-row header"><div>RANK</div><div>USERNAME</div><div>ROLE</div></div>
+        <div id="topSellerList"></div>
+      </div>
+
+      <!-- BUTTONS -->
+      <div class="btn-grid">
+        <a href="#" class="action-btn btn-cyan" onclick="showSection('depositSection'); return false;"><span class="icon">💰</span>DEPOSIT</a>
+        <a href="#" class="action-btn btn-pink" onclick="showSection('newCodeSection'); return false;"><span class="icon">🛒</span>BUY KEYS</a>
+        <a href="#" class="action-btn btn-green" onclick="showSection('referSection'); return false;"><span class="icon">👥</span>MY RESELLERS</a>
+        <a href="#" class="action-btn btn-orange" onclick="showSection('myKeysSection'); return false;"><span class="icon">🔑</span>MY KEYS</a>
+        <a href="#" class="action-btn btn-purple" onclick="showSection('historySection'); return false;"><span class="icon">🕒</span>HISTORY</a>
+        <a href="#" class="action-btn btn-yellow" onclick="showSection('referSection'); return false;"><span class="icon">🎁</span>REFER & EARN</a>
+      </div>
+    </div>
+
+    <!-- BUY KEYS SECTION: search + filter dashboard, then the product detail widget directly (your original buykeys.html widget) -->
+    <div id="newCodeSection" style="display:none;">
+      <div class="section-title"><i class="fa fa-cart-shopping"></i> Buy Keys</div>
+
+      <div id="productGridView">
+
+        <!-- SEARCH PRODUCT -->
+        <div class="filter-heading">&gt;&gt; SEARCH PRODUCT</div>
+        <div class="dash-search-wrap">
+          <i class="fa fa-magnifying-glass"></i>
+          <input type="text" class="finput" id="productSearchInput" placeholder="TYPE PRODUCT OR ITEM NAME TO SEARCH..." oninput="onProductSearchInput(this.value)">
+        </div>
+
+        <!-- FILTER DASHBOARD -->
+        <div class="filter-heading">&gt;&gt; FILTER DASHBOARD</div>
+        <div class="filter-sub-label">Category</div>
+        <div class="tab-bar" id="productCategoryTabs"></div>
+        <div class="filter-sub-label">Platform</div>
+        <div class="tab-bar" id="platformTabs"></div>
+      </div>
+
+      <!-- Product detail widget (your original buykeys.html design) — now shown directly under
+           the search/filter dashboard instead of behind a product card/list step. -->
+      <div id="productDetailView">
+        <div class="empty-row" id="productEmptyState" style="display:none;">No products match your search/filter.</div>
+        <!-- One .newcode-box is generated per product by renderProductList()/productBoxTemplate() in the
+             script below — this used to be a single hardcoded box, which is why only one product could
+             ever show. It's now just an empty stacking container. -->
+        <div id="productDetailBox"></div>
+      </div>
+    </div>
+
+    <!-- DEPOSIT SECTION -->
+    <div id="depositSection" style="display:none;">
+      <div class="section-title"><i class="fa fa-wallet"></i> Deposit Funds</div>
+      <div class="card">
+        <div class="field-label">Amount (₹)</div>
+        <input type="number" min="1" class="finput" id="depositAmount" placeholder="Enter amount e.g. 500">
+        <div class="field-label">Payment Method</div>
+        <select class="finput" id="depositMethod">
+          <option value="UPI">UPI</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+        </select>
+        <div id="depositQrWrap"></div>
+        <div class="field-label">UTR / Transaction ID (after paying)</div>
+        <input type="text" class="finput" id="depositUtr" placeholder="Enter UTR / Txn ID">
+        <button class="btn-solid" style="width:100%;margin-top:12px;" onclick="submitDepositRequest()">SUBMIT DEPOSIT REQUEST</button>
+        <p style="color:#666;font-size:11px;margin-top:10px;">⚠️ This is a demo storefront — no real payment gateway is connected. Your request goes to the Admin Panel for manual approval.</p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:10px;color:#8b5cf5;">My Deposit Requests</h3>
+        <div class="table-wrap"><table class="data-table" id="myDepositsTable"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>UTR</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- MY KEYS SECTION -->
+    <div id="myKeysSection" style="display:none;">
+      <div class="section-title"><i class="fa fa-key"></i> My Keys</div>
+      <div class="card">
+        <div class="table-wrap"><table class="data-table" id="myKeysTable"><thead><tr><th>Product</th><th>Duration</th><th>Key</th><th>Date</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- HISTORY SECTION -->
+    <div id="historySection" style="display:none;">
+      <div class="section-title"><i class="fa fa-clock-rotate-left"></i> History</div>
+      <div class="card">
+        <div class="table-wrap"><table class="data-table" id="historyTable"><thead><tr><th>Type</th><th>Details</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- REFER & EARN SECTION -->
+    <div id="referSection" style="display:none;">
+      <div class="section-title"><i class="fa fa-users"></i> Refer & Earn Money</div>
+      <div class="card">
+        <div class="field-label">Your Referral Code</div>
+        <div class="copy-row"><span id="referCode"></span><i class="fa fa-copy" onclick="copyText('referCode')"></i></div>
+        <div class="field-label">Your Referral Link</div>
+        <div class="copy-row"><span id="referLink"></span><i class="fa fa-copy" onclick="copyText('referLink')"></i></div>
+      </div>
+      <div class="stat-mini">
+        <div class="card stat-card cyan"><div class="stat-label">USERS REFERRED</div><div class="stat-num" id="referCount">0</div></div>
+        <div class="card stat-card green"><div class="stat-label">TOTAL EARNED</div><div class="stat-num" id="referEarnings">₹0</div></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:10px;color:#8b5cf5;">Users You Referred</h3>
+        <div class="table-wrap"><table class="data-table" id="referListTable"><thead><tr><th>Username</th><th>Joined</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- SUPPORT TICKETS SECTION -->
+    <div id="supportSection" style="display:none;">
+      <div class="section-title"><i class="fa fa-ticket"></i> Support Tickets</div>
+      <div class="card">
+        <div class="field-label">Subject</div>
+        <input type="text" class="finput" id="ticketSubject" placeholder="Briefly describe your issue">
+        <div class="field-label">Message</div>
+        <textarea class="finput" id="ticketMessage" placeholder="Explain in detail..."></textarea>
+        <button class="btn-solid" style="width:100%;margin-top:12px;" onclick="submitTicket()">CREATE TICKET</button>
+      </div>
+      <div id="myTicketsList"></div>
+    </div>
+
+    <!-- PROFILE SECTION -->
+    <div id="profileSection" style="display:none;">
+      <div class="section-title"><i class="fa fa-user"></i> My Profile</div>
+      <div class="card">
+        <div class="field-label">Username</div>
+        <input type="text" class="finput" id="profileUsername" disabled>
+        <div class="field-label">Email</div>
+        <input type="email" class="finput" id="profileEmail">
+        <div class="field-label">Role</div>
+        <input type="text" class="finput" id="profileRole" disabled>
+        <button class="btn-solid" style="margin-top:12px;" onclick="saveProfile()">SAVE CHANGES</button>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:10px;color:#8b5cf5;">Change Password</h3>
+        <div class="field-label">Current Password</div>
+        <input type="password" class="finput" id="curPassword">
+        <div class="field-label">New Password</div>
+        <input type="password" class="finput" id="newPassword">
+        <button class="btn-solid" style="margin-top:12px;" onclick="changePassword()">UPDATE PASSWORD</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS SECTION -->
+    <div id="settingsSection" style="display:none;">
+      <div class="section-title"><i class="fa fa-gear"></i> Settings</div>
+      <div class="card">
+        <div class="field-label">Language</div>
+        <div class="lang-toggle">
+          <div class="lang-btn" id="settingsLangEn" onclick="setLang('en')">EN</div>
+          <div class="lang-btn" id="settingsLangHi" onclick="setLang('hi')">HI</div>
+        </div>
+        <div class="field-label" style="margin-top:16px;">Email Notifications</div>
+        <select class="finput" id="settingsEmailNotif" onchange="saveUserPref()">
+          <option value="on">Enabled</option>
+          <option value="off">Disabled</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS SECTION -->
+    <div id="notificationsSection" style="display:none;">
+      <div class="section-title"><i class="fa fa-bell"></i> Notifications</div>
+      <div id="notificationsList"></div>
+    </div>
+
+    <!-- STORY SECTION -->
+    <div id="storySection" style="display:none;">
+      <div class="section-title"><i class="fa fa-book"></i> Our Story</div>
+      <div class="card" id="storyContent" style="line-height:1.7;"></div>
+    </div>
+
+    <!-- ===================== ADMIN PANEL (full site controller) ===================== -->
+    <div id="adminSection" style="display:none;">
+      <div class="section-title"><i class="fa fa-crown"></i> Admin Controller</div>
+
+      <div class="tab-bar">
+        <div class="tab-btn active" data-tab="overview" onclick="showAdminTab('overview')">Overview</div>
+        <div class="tab-btn" data-tab="users" onclick="showAdminTab('users')">Users</div>
+        <div class="tab-btn" data-tab="products" onclick="showAdminTab('products')">Products</div>
+        <div class="tab-btn" data-tab="categories" onclick="showAdminTab('categories')">Filter Dashboard</div>
+        <div class="tab-btn" data-tab="deposits" onclick="showAdminTab('deposits')">Deposits</div>
+        <div class="tab-btn" data-tab="orders" onclick="showAdminTab('orders')">Orders & Keys</div>
+        <div class="tab-btn" data-tab="tickets" onclick="showAdminTab('tickets')">Tickets</div>
+        <div class="tab-btn" data-tab="sellers" onclick="showAdminTab('sellers')">Leaderboard</div>
+        <div class="tab-btn" data-tab="settings" onclick="showAdminTab('settings')">Site Settings</div>
+      </div>
+
+      <!-- OVERVIEW -->
+      <div class="admin-pane active" id="adminPane-overview">
+        <div class="stat-mini">
+          <div class="card stat-card cyan"><div class="stat-label">TOTAL USERS</div><div class="stat-num" id="admTotalUsers">0</div></div>
+          <div class="card stat-card green"><div class="stat-label">TOTAL RESELLERS</div><div class="stat-num" id="admTotalResellers">0</div></div>
+          <div class="card stat-card pink"><div class="stat-label">TODAY SALES</div><div class="stat-num" id="admTodaySales">₹0</div></div>
+          <div class="card stat-card orange"><div class="stat-label">MONTH SALES</div><div class="stat-num" id="admMonthSales">₹0</div></div>
+          <div class="card stat-card cyan"><div class="stat-label">PENDING DEPOSITS</div><div class="stat-num" id="admPendingDeposits">0</div></div>
+          <div class="card stat-card green"><div class="stat-label">OPEN TICKETS</div><div class="stat-num" id="admOpenTickets">0</div></div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="admin-pane" id="adminPane-users">
+        <div class="card">
+          <input type="text" class="finput" id="admUserSearch" placeholder="Search by username or email..." oninput="renderAdminUsers()" style="margin-bottom:12px;">
+          <div class="table-wrap"><table class="data-table" id="admUsersTable"><thead><tr><th>User ID</th><th>Username</th><th>Email</th><th>Balance</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="admin-pane" id="adminPane-products">
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px;color:#8b5cf5;">Add / Edit Product</h3>
+          <input type="hidden" id="pfId">
+          <div class="field-label">Title</div>
+          <input type="text" class="finput" id="pfTitle" placeholder="Product title">
+          <div class="field-label">Categories</div>
+          <div class="pf-category-box" id="pfCategoryBox"></div>
+          <div class="field-label">Platform / System</div>
+          <div class="pf-category-box" id="pfPlatformBox"></div>
+          <div class="field-label">Thumbnail Image</div>
+          <div class="upload-box" id="pfThumbnailBox">
+            <input type="file" id="pfThumbnailFile" accept="image/*" onchange="handleFileUpload(this,'thumbnail')">
+            <span class="up-icon"><i class="fa fa-image"></i></span>
+            <span class="up-text">Click or drop an image to upload (stored directly, no external link needed)</span>
+          </div>
+          <div class="upload-preview" id="pfThumbnailPreview"><img id="pfThumbnailImg"></div>
+          <div class="upload-clear" id="pfThumbnailClear" onclick="clearUpload('thumbnail')">✕ Remove uploaded image</div>
+          <div class="or-sep">— or paste a URL instead —</div>
+          <input type="text" class="finput" id="pfThumbnail" placeholder="https://..." oninput="onUrlFieldInput('thumbnail')">
+
+          <div class="field-label">Product Video</div>
+          <div class="upload-box" id="pfVideoBox">
+            <input type="file" id="pfVideoFile" accept="video/*" onchange="handleFileUpload(this,'video')">
+            <span class="up-icon"><i class="fa fa-video"></i></span>
+            <span class="up-text">Click or drop a video to upload (stored directly, no external link needed)</span>
+          </div>
+          <div class="upload-preview" id="pfVideoPreview"><video id="pfVideoVid" controls></video></div>
+          <div class="upload-clear" id="pfVideoClear" onclick="clearUpload('video')">✕ Remove uploaded video</div>
+          <div class="or-sep">— or paste a URL instead —</div>
+          <input type="text" class="finput" id="pfVideo" placeholder="https://..." oninput="onUrlFieldInput('video')">
+
+          <div class="field-label">Features (comma separated)</div>
+          <input type="text" class="finput" id="pfFeatures" placeholder="Silent Aim, Aim Magnet, Speed">
+          <div class="field-label">Update Link</div>
+          <input type="text" class="finput" id="pfUpdateLink" placeholder="https://...">
+          <div class="field-label">Feedback / Video Link</div>
+          <input type="text" class="finput" id="pfFeedbackLink" placeholder="https://...">
+
+          <div class="field-label">Prices</div>
+          <div id="pfPriceRows"></div>
+          <button class="btn-mini" type="button" onclick="addPriceRow()">+ Add price tier</button>
+
+          <div style="margin-top:14px;display:flex;gap:10px;">
+            <button class="btn-solid" onclick="saveProductForm()">SAVE PRODUCT</button>
+            <button class="btn-outline" type="button" onclick="resetProductForm()">CLEAR FORM</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap"><table class="data-table" id="admProductsTable"><thead><tr><th>Title</th><th>Tiers</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- FILTER DASHBOARD (Category + Platform admin management) -->
+      <div class="admin-pane" id="adminPane-categories">
+        <p style="color:#666;font-size:11px;margin:-4px 0 14px;">Manage the options shown in the user-facing <b style="color:#00f0ff;">&gt;&gt; FILTER DASHBOARD</b> on the Buy Keys page — both the Category row and the Platform row are fully editable here.</p>
+
+        <div class="filter-heading" style="margin-top:0;">Category Filter</div>
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px;color:#00f0ff;">Add New Category</h3>
+          <p style="color:#666;font-size:11px;margin-bottom:10px;">Categories created here instantly appear as filter tabs on the user's Buy Keys page, and as selectable tags on every product.</p>
+          <div class="field-label">Category Name</div>
+          <input type="text" class="finput" id="catNewName" placeholder="e.g. Root, Non-Root, Free Fire" onkeydown="if(event.key==='Enter'){event.preventDefault();addCategory();}">
+          <button class="btn-solid" style="margin-top:12px;" onclick="addCategory()">ADD CATEGORY</button>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px;color:#00f0ff;">Existing Categories</h3>
+          <div id="admCategoryList"></div>
+        </div>
+
+        <div class="filter-heading">Platform Filter</div>
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px;color:#00f0ff;">Add New Platform</h3>
+          <p style="color:#666;font-size:11px;margin-bottom:10px;">Platforms created here instantly appear as filter tabs on the user's Buy Keys page, right below the Category row.</p>
+          <div class="field-label">Platform Name</div>
+          <input type="text" class="finput" id="platNewName" placeholder="e.g. Windows, Android, iOS" onkeydown="if(event.key==='Enter'){event.preventDefault();addPlatform();}">
+          <button class="btn-solid" style="margin-top:12px;" onclick="addPlatform()">ADD PLATFORM</button>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px;color:#00f0ff;">Existing Platforms</h3>
+          <div id="admPlatformList"></div>
+        </div>
+      </div>
+
+      <!-- DEPOSITS -->
+      <div class="admin-pane" id="adminPane-deposits">
+        <div class="card">
+          <div class="table-wrap"><table class="data-table" id="admDepositsTable"><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>UTR</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ORDERS & KEYS -->
+      <div class="admin-pane" id="adminPane-orders">
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px;color:#8b5cf5;">Search Purchase History</h3>
+          <div class="search-row">
+            <input type="text" class="finput" id="admOrderUser" placeholder="Username" oninput="renderAdminOrders()">
+            <select class="finput" id="admOrderProduct" onchange="renderAdminOrders()"><option value="">All products</option></select>
+            <input type="date" class="finput" id="admOrderFrom" onchange="renderAdminOrders()">
+            <input type="date" class="finput" id="admOrderTo" onchange="renderAdminOrders()">
+            <input type="text" class="finput" id="admOrderKey" placeholder="Search by key..." oninput="renderAdminOrders()">
+          </div>
+          <button class="btn-outline" type="button" onclick="clearAdminOrderSearch()">Clear filters</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap"><table class="data-table" id="admOrdersTable"><thead><tr><th>Date/Time</th><th>User</th><th>Product</th><th>Duration</th><th>Qty</th><th>Total</th><th>Keys</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- TICKETS -->
+      <div class="admin-pane" id="adminPane-tickets">
+        <div class="card">
+          <div id="admTicketsList"></div>
+        </div>
+      </div>
+
+      <!-- LEADERBOARD -->
+      <div class="admin-pane" id="adminPane-sellers">
+        <div class="card">
+          <div id="admSellerRows"></div>
+          <button class="btn-mini" type="button" onclick="addSellerRow()">+ Add seller row</button>
+          <div style="margin-top:12px;"><button class="btn-solid" onclick="saveSellerRows()">SAVE LEADERBOARD</button></div>
+        </div>
+      </div>
+
+      <!-- SITE SETTINGS -->
+      <div class="admin-pane" id="adminPane-settings">
+        <div class="card">
+          <div class="field-label">UPI ID</div>
+          <input type="text" class="finput" id="admUpiId">
+          <div class="field-label">Telegram Group Link</div>
+          <input type="text" class="finput" id="admTelegramGroup">
+          <div class="field-label">Floating Telegram Button Link</div>
+          <input type="text" class="finput" id="admTelegramFabLink" placeholder="https://t.me/your_username">
+          <div class="field-label">Dashboard Notice Text</div>
+          <input type="text" class="finput" id="admNoticeText">
+          <div class="field-label">Story / About Page Content</div>
+          <textarea class="finput" id="admStoryText"></textarea>
+          <button class="btn-solid" style="margin-top:12px;" onclick="saveSiteSettings()">SAVE SETTINGS</button>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px;color:#8b5cf5;">Maintenance Mode</h3>
+          <p style="color:#666;font-size:11px;margin-bottom:10px;">When ON, regular users see a full-screen maintenance page instead of the app. The Admin Panel always stays fully accessible to you regardless of this setting.</p>
+          <div class="field-label">Status</div>
+          <select class="finput" id="admMaintenanceMode">
+            <option value="off">OFF — app works normally</option>
+            <option value="on">ON — show maintenance page to users</option>
+          </select>
+          <div class="field-label">Maintenance Title</div>
+          <input type="text" class="finput" id="admMaintenanceTitle" placeholder="⚠️ Bot Under Maintenance">
+          <div class="field-label">Maintenance Message</div>
+          <textarea class="finput" id="admMaintenanceMessage" placeholder="We are currently updating the system. Please try again later."></textarea>
+          <button class="btn-solid" style="margin-top:12px;" onclick="saveMaintenanceSettings()">SAVE MAINTENANCE SETTINGS</button>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px;color:#8b5cf5;">Global Reseller Pricing</h3>
+          <p style="color:#666;font-size:11px;margin-bottom:10px;">Applied to every product/plan for users with the Reseller role, unless that specific plan has its own Reseller Price set in Products, or the user has a personal custom price set under Users → Manage.</p>
+          <div class="field-label">Discount Type</div>
+          <select class="finput" id="admResellerDiscountType">
+            <option value="percent">Percentage off base price</option>
+            <option value="fixed">Fixed ₹ amount off base price</option>
+          </select>
+          <div class="field-label">Discount Value</div>
+          <input type="number" class="finput" id="admResellerDiscountValue" min="0" step="0.01" placeholder="e.g. 10 (for 10% or ₹10)">
+          <button class="btn-solid" style="margin-top:12px;" onclick="saveResellerDiscount()">SAVE RESELLER DISCOUNT</button>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px;color:#8b5cf5;">Post a Notice / Notification</h3>
+          <input type="text" class="finput" id="admNewNotice" placeholder="Write a notification for all users...">
+          <button class="btn-solid" style="margin-top:12px;" onclick="postNotice()">POST NOTICE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fab-wrap">
+    <div class="fab-ring"></div>
+    <div class="fab" id="telegramFabBtn" onclick="openTelegramFab()"><i class="fa fa-paper-plane"></i></div>
+  </div>
+</div>
+
+<!-- ===================== PURCHASE CONFIRMATION MODAL ===================== -->
+<div class="modal-overlay" id="purchaseModal">
+  <div class="modal-box">
+    <div class="m-icon"><i class="fa fa-circle-check"></i></div>
+    <h2>Purchase Successful!</h2>
+    <div class="m-sub" id="pmSub">Your key is ready below</div>
+    <div class="modal-summary" id="pmSummary"></div>
+    <div class="field-label">Your Key(s)</div>
+    <div class="key-list" id="pmKeyList"></div>
+    <div class="modal-btn-row">
+      <button class="btn-copy-all" onclick="copyAllModalKeys()"><i class="fa fa-copy"></i> Copy All</button>
+      <button class="btn-close-modal" onclick="closePurchaseModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== USER MANAGEMENT MODAL (admin) ===================== -->
+<div class="modal-overlay" id="userManageModal">
+  <div class="modal-box wide">
+    <div class="um-header">
+      <h2 id="umUsername">Manage User</h2>
+      <button class="um-close" onclick="closeUserManageModal()">&times;</button>
+    </div>
+
+    <div class="um-section">
+      <h4>Account Info</h4>
+      <div class="um-row"><label>User ID</label><span id="umUserId" style="color:#ccc;font-size:12px;"></span></div>
+      <div class="um-row"><label>Email</label><span id="umEmail" style="color:#ccc;font-size:12px;"></span></div>
+      <div class="um-row"><label>Balance</label><span id="umBalance" style="color:#00ff88;font-weight:800;"></span></div>
+      <div class="um-row"><label>Status</label><span id="umStatus"></span></div>
+    </div>
+
+    <div class="um-section">
+      <h4>Wallet Balance</h4>
+      <div class="um-row">
+        <label>Amount (₹)</label>
+        <input type="number" class="finput" id="umBalanceAmount" placeholder="e.g. 500 to add, -500 to deduct" style="margin:0;">
+        <button class="btn-mini" onclick="umAdjustBalance()">Apply</button>
+      </div>
+    </div>
+
+    <div class="um-section">
+      <h4>Role / Reseller Status</h4>
+      <div class="um-row">
+        <label>Role</label>
+        <select class="finput" id="umRoleSelect" style="margin:0;">
+          <option value="user">Normal User</option>
+          <option value="reseller">Reseller</option>
+          <option value="admin">Admin</option>
+        </select>
+        <button class="btn-mini" onclick="umSaveRole()">Save Role</button>
+      </div>
+      <div class="um-row">
+        <label>Account</label>
+        <button class="btn-mini" id="umBanBtn" onclick="umToggleBan()">Suspend Account</button>
+      </div>
+    </div>
+
+    <div class="um-section">
+      <h4>Custom Pricing for this User</h4>
+      <p style="color:#666;font-size:11px;margin-bottom:10px;">Set a fixed price override for specific products/plans. This beats every other discount (reseller or global) for this user only. Leave blank to use normal pricing rules.</p>
+      <div class="table-wrap"><table class="um-price-table" id="umPriceTable">
+        <thead><tr><th>Product</th><th>Plan</th><th>Base ₹</th><th>Custom ₹</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div style="margin-top:12px;"><button class="btn-solid" onclick="umSaveCustomPrices()">Save Custom Prices</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SUSPENSION BROADCAST MODAL ===================== -->
+<div class="modal-overlay" id="suspendedModal">
+  <div class="modal-box" style="border-color:#ff0040;box-shadow:0 0 30px #ff004044;">
+    <div class="m-icon" style="color:#ff0040;"><i class="fa fa-triangle-exclamation"></i></div>
+    <h2>Account Suspended</h2>
+    <div class="m-sub">Your account has been suspended by the admin. You have been logged out. Please contact support if you believe this is a mistake.</div>
+    <div class="modal-btn-row" style="justify-content:center;">
+      <button class="btn-close-modal" onclick="closeSuspendedModal()">OK, Go to Login</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   DEMO DATA LAYER
+   ---------------------------------------------------------------------
+   This whole app is a front-end-only demo: there is no real server, so
+   "APP_DB" below (persisted in localStorage) stands in for a database,
+   and the current logged-in username (in sessionStorage) stands in for
+   a server session. Every button/link on the page reads or writes
+   through the functions in this section — nothing is hardcoded or dead
+   anymore. In a real deployment you would replace DB.load()/DB.save()
+   with real API calls to your backend.
+   ===================================================================== */
+const DB_KEY = 'APP_DB_v1';
+
+function uid(prefix){ return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function nowStr(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function money(n){ return '₹' + Number(n||0).toFixed(2); }
+/* =====================================================================
+   PRICING ENGINE — resolves what a specific user actually pays for a
+   specific product/tier. Priority (highest wins):
+     1. Per-user custom fixed price (admin-set override for this user only)
+     2. Product-specific reseller price (admin-set override for this tier,
+        applies to every reseller unless they have their own custom price)
+     3. Global reseller discount (percent or fixed ₹ off), applied to the
+        base price, for any user with role === 'reseller'
+     4. Base price (normal users, or resellers with no discount configured)
+   ===================================================================== */
+function getEffectivePrice(product, tierIdx, user){
+  const tier = product.prices[tierIdx];
+  const base = tier.price;
+  if(!user) return { price: base, source: 'base' };
+
+  // 1) Per-user custom price — the strongest override, keyed by product+tier.
+  const customKey = product.id + '::' + tierIdx;
+  if(user.customPrices && user.customPrices[customKey] !== undefined && user.customPrices[customKey] !== null){
+    return { price: user.customPrices[customKey], source: 'custom' };
+  }
+
+  // Only resellers get discount pricing beyond this point.
+  if(user.role !== 'reseller') return { price: base, source: 'base' };
+
+  // 2) Product-specific reseller price override.
+  if(tier.resellerPrice !== null && tier.resellerPrice !== undefined && tier.resellerPrice !== ''){
+    return { price: tier.resellerPrice, source: 'reseller' };
+  }
+
+  // 3) Global reseller discount.
+  const rd = (DB.load().settings.resellerDiscount) || { type:'percent', value:0 };
+  if(rd.value > 0){
+    let discounted = rd.type === 'fixed' ? (base - rd.value) : (base - (base * rd.value / 100));
+    discounted = Math.max(0, Math.round(discounted * 100) / 100);
+    return { price: discounted, source: 'reseller' };
+  }
+
+  // 4) No discount configured at all — reseller pays base price.
+  return { price: base, source: 'base' };
+}
+
+/* =====================================================================
+   BROADCAST TOASTS — global top-of-screen banners for success/error
+   notifications (e.g. purchase result, low balance). Works from any
+   section since #broadcastStack is fixed-position and lives at the
+   top of <body>, outside every page-specific container.
+   ===================================================================== */
+function showBroadcast(type, title, message, opts){
+  opts = opts || {};
+  const stack = document.getElementById('broadcastStack');
+  const el = document.createElement('div');
+  el.className = 'broadcast ' + (type === 'success' ? 'success' : 'error');
+  const icon = type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation';
+
+  let actionsHtml = '';
+  if(opts.actionLabel && typeof opts.actionFn === 'function'){
+    actionsHtml = `<div class="b-actions"><button class="b-action-btn">${escapeHtml(opts.actionLabel)}</button></div>`;
+  }
+
+  el.innerHTML = `
+    <i class="fa ${icon} b-icon"></i>
+    <div class="b-body">
+      <div class="b-title">${escapeHtml(title)}</div>
+      <div class="b-msg">${escapeHtml(message)}</div>
+      ${actionsHtml}
+    </div>
+    <button class="b-close" aria-label="Dismiss">&times;</button>
+  `;
+  stack.appendChild(el);
+
+  const remove = () => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 350);
+  };
+  el.querySelector('.b-close').onclick = remove;
+  if(opts.actionLabel && typeof opts.actionFn === 'function'){
+    el.querySelector('.b-action-btn').onclick = () => { opts.actionFn(); remove(); };
+  }
+
+  // Animate in on the next frame, then auto-dismiss unless told not to.
+  requestAnimationFrame(() => el.classList.add('show'));
+  const autoHideMs = opts.autoHideMs !== undefined ? opts.autoHideMs : 6000;
+  if(autoHideMs > 0) setTimeout(remove, autoHideMs);
+}
+
+/* =====================================================================
+   MEDIA STORE (IndexedDB) — direct file upload for images/videos
+   ---------------------------------------------------------------------
+   localStorage caps out around 5-10MB for the *entire site*, so storing
+   video as base64 text there (the old approach) inevitably hit a wall.
+   IndexedDB is built for exactly this — it can hold tens/hundreds of MB
+   of binary data — so the actual file bytes live there, and product
+   records in localStorage just keep a small "idb:<key>" reference.
+   ===================================================================== */
+/** Maps a file extension to a MIME type the <video> tag can rely on.
+ *  Browsers use Blob.type to decide how to decode an object URL — if it's
+ *  blank or wrong (very common for phone recordings, e.g. .mov saved by
+ *  iOS with an empty/octet-stream type) the video track can fail to
+ *  decode even though the file itself is perfectly valid, producing
+ *  exactly the "loads fine, plays as a black screen" symptom. */
+function guessVideoMimeType(filename){
+  const ext = (filename.split('.').pop() || '').toLowerCase();
+  const map = {
+    mp4:'video/mp4', m4v:'video/mp4',
+    webm:'video/webm',
+    ogg:'video/ogg', ogv:'video/ogg',
+    mov:'video/quicktime',
+    '3gp':'video/3gpp',
+    avi:'video/x-msvideo',
+    mkv:'video/x-matroska'
+  };
+  return map[ext] || 'video/mp4'; // sensible default — mp4 is the most broadly supported container
+}
+
+/** Returns a Blob guaranteed to carry a real MIME type, re-wrapping the file
+ *  only when the browser didn't already give us a usable one. Re-wrapping
+ *  copies zero bytes twice — it's a cheap Blob view over the same data. */
+function ensureTypedVideoBlob(file){
+  if(file.type && file.type.startsWith('video/')) return file;
+  return new Blob([file], { type: guessVideoMimeType(file.name || '') });
+}
+
+const MEDIA_DB_NAME = 'AdminPanelMediaDB';
+const MEDIA_STORE_NAME = 'files';
+const MEDIA_PREFIX = 'idb:';
+let mediaDbPromise = null;
+const mediaUrlCache = new Map(); // idb key -> already-created object URL, so we don't re-read the same file repeatedly
+
+function openMediaDB(){
+  if(mediaDbPromise) return mediaDbPromise;
+  mediaDbPromise = new Promise((resolve, reject) => {
+    if(!window.indexedDB){ reject(new Error('IndexedDB not supported in this browser')); return; }
+    const req = indexedDB.open(MEDIA_DB_NAME, 1);
+    req.onupgradeneeded = () => { req.result.createObjectStore(MEDIA_STORE_NAME); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return mediaDbPromise;
+}
+async function mediaPut(key, blob){
+  const db = await openMediaDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+    tx.objectStore(MEDIA_STORE_NAME).put(blob, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function mediaGet(key){
+  const db = await openMediaDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_STORE_NAME, 'readonly');
+    const req = tx.objectStore(MEDIA_STORE_NAME).get(key);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function mediaDelete(key){
+  try{
+    const db = await openMediaDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+      tx.objectStore(MEDIA_STORE_NAME).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }catch(e){ /* best-effort cleanup only */ }
+  if(mediaUrlCache.has(key)){
+    URL.revokeObjectURL(mediaUrlCache.get(key));
+    mediaUrlCache.delete(key);
+  }
+}
+/** Turns a stored value (either "idb:<key>" or a plain URL/legacy data-URL)
+ *  into something a real <img>/<video> src can use. */
+async function resolveMediaSrc(value){
+  if(!value) return '';
+  if(!value.startsWith(MEDIA_PREFIX)) return value; // plain URL, or an old base64 data-URL from before this change
+  const key = value.slice(MEDIA_PREFIX.length);
+  if(mediaUrlCache.has(key)) return mediaUrlCache.get(key);
+  try{
+    const blob = await mediaGet(key);
+    if(!blob) return '';
+    const url = URL.createObjectURL(blob);
+    mediaUrlCache.set(key, url);
+    return url;
+  }catch(e){
+    console.error('Could not load media from IndexedDB', e);
+    return '';
+  }
+}
+/** Resolves a stored value and applies it to an actual <img>/<video> element.
+ *  For <video> elements this explicitly clears the old source and calls
+ *  load() before assigning the new one — just setting .src on an element
+ *  that's being reused across products (as #myVideo is) can leave the
+ *  previously-decoded frame on screen, which shows up as a stuck black
+ *  frame the moment a new product with no video yet loaded is opened. */
+async function setMediaElementSrc(el, value){
+  if(!el) return;
+  const isVideo = el.tagName === 'VIDEO';
+  if(isVideo){
+    el.pause();
+    el.removeAttribute('src');
+    el.load(); // force-clear the previous frame before the new source is ready
+  }
+  const src = await resolveMediaSrc(value);
+  el.src = src;
+  if(isVideo) el.load(); // force the browser to (re)decode against the new source
+}
+
+const VIDEO_MAX_DURATION_SEC = 120; // 2 minutes
+let pendingMediaKeys = { thumbnail: null, video: null }; // uploads not yet saved to a product
+
+function handleFileUpload(input, type){
+  const file = input.files && input.files[0];
+  if(!file) return;
+
+  // IndexedDB comfortably handles files far larger than localStorage ever could —
+  // these caps are just a sensible sanity limit, not a workaround for a tiny quota.
+  const maxMB = type === 'video' ? 100 : 20;
+  if(file.size > maxMB * 1024 * 1024){
+    alert(`⚠️ File too large (${(file.size/1024/1024).toFixed(1)}MB). Please choose a ${type} under ${maxMB}MB.`);
+    input.value = '';
+    return;
+  }
+
+  if(type === 'video'){
+    // Re-wrap with a guaranteed MIME type BEFORE probing/storing — see
+    // ensureTypedVideoBlob() for why this is the actual black-screen fix.
+    const typedFile = ensureTypedVideoBlob(file);
+    // Product videos must be at most 2 minutes long — check duration before accepting.
+    checkVideoDuration(typedFile, (ok, seconds) => {
+      if(!ok){
+        const mins = (seconds/60).toFixed(1);
+        alert(`⚠️ Video is too long (${mins} min). Please upload a video that is 2 minutes or shorter.`);
+        input.value = '';
+        return;
+      }
+      storeMediaFile(typedFile, type);
+    });
+    return;
+  }
+
+  storeMediaFile(file, type);
+}
+
+/** Loads a video file's metadata just long enough to read its duration, then
+ *  reports back whether it's within the 2-minute limit. */
+function checkVideoDuration(file, callback){
+  const tempUrl = URL.createObjectURL(file);
+  const probe = document.createElement('video');
+  probe.preload = 'metadata';
+  probe.muted = true;
+  probe.style.position = 'fixed';
+  probe.style.left = '-9999px';
+  probe.style.width = '1px';
+  probe.style.height = '1px';
+  // Some browsers only fire metadata/duration events reliably once the
+  // element is actually attached to the document — a detached <video>
+  // can silently never load, which was rejecting perfectly valid clips.
+  document.body.appendChild(probe);
+
+  let settled = false;
+  const finish = (ok, seconds) => {
+    if(settled) return;
+    settled = true;
+    URL.revokeObjectURL(tempUrl);
+    probe.remove();
+    callback(ok, seconds);
+  };
+
+  const evaluate = () => {
+    let duration = probe.duration;
+    // Files produced by MediaRecorder (common for webm/mp4 screen/phone
+    // recordings) often report Infinity for duration until you seek near
+    // the end, which forces the browser to recalculate the real value.
+    if(duration === Infinity || isNaN(duration)){
+      probe.currentTime = 1e7;
+      probe.ontimeupdate = () => {
+        probe.ontimeupdate = null;
+        const fixed = probe.duration;
+        if(!isFinite(fixed) || isNaN(fixed)){
+          // Still unknown — don't block a valid upload on a metadata quirk.
+          finish(true, 0);
+        } else {
+          finish(fixed <= VIDEO_MAX_DURATION_SEC + 0.5, fixed);
+        }
+      };
+      return;
+    }
+    finish(duration <= VIDEO_MAX_DURATION_SEC + 0.5, duration);
+  };
+
+  probe.addEventListener('loadedmetadata', evaluate);
+  probe.addEventListener('durationchange', evaluate, { once: true });
+  probe.onerror = function(){ finish(true, 0); }; // don't block upload if the browser just can't probe it
+
+  // Safety net: if no metadata event fires within 5s (some mobile browsers
+  // are slow/inconsistent here), let the upload through rather than getting stuck.
+  setTimeout(() => finish(true, 0), 5000);
+
+  probe.src = tempUrl;
+  probe.load();
+}
+
+/** Stores the raw file in IndexedDB and puts a small "idb:<key>" reference
+ *  into the product form field — this is what actually fixes the storage-full error. */
+async function storeMediaFile(file, type){
+  // Replace any not-yet-saved upload for this field so we don't leave orphans behind.
+  if(pendingMediaKeys[type]) await mediaDelete(pendingMediaKeys[type]);
+
+  const key = uid('media');
+  try{
+    await mediaPut(key, file);
+  }catch(e){
+    alert('❌ Could not store the file in browser storage. Please try a smaller file or a different browser.');
+    return;
+  }
+  pendingMediaKeys[type] = key;
+  const value = MEDIA_PREFIX + key;
+  const previewUrl = URL.createObjectURL(file);
+  mediaUrlCache.set(key, previewUrl);
+  applyMediaValue(type, value, previewUrl);
+}
+
+function applyMediaValue(type, value, previewUrl){
+  if(type === 'thumbnail'){
+    document.getElementById('pfThumbnail').value = value;
+    document.getElementById('pfThumbnailImg').src = previewUrl || value;
+    document.getElementById('pfThumbnailPreview').classList.add('show');
+    document.getElementById('pfThumbnailClear').classList.add('show');
+    document.getElementById('pfThumbnailBox').style.display = 'none';
+  } else {
+    document.getElementById('pfVideo').value = value;
+    document.getElementById('pfVideoVid').src = previewUrl || value;
+    document.getElementById('pfVideoPreview').classList.add('show');
+    document.getElementById('pfVideoClear').classList.add('show');
+    document.getElementById('pfVideoBox').style.display = 'none';
+  }
+}
+
+function clearUpload(type){
+  if(pendingMediaKeys[type]){ mediaDelete(pendingMediaKeys[type]); pendingMediaKeys[type] = null; }
+  if(type === 'thumbnail'){
+    document.getElementById('pfThumbnailFile').value = '';
+    document.getElementById('pfThumbnail').value = '';
+    document.getElementById('pfThumbnailImg').src = '';
+    document.getElementById('pfThumbnailPreview').classList.remove('show');
+    document.getElementById('pfThumbnailClear').classList.remove('show');
+    document.getElementById('pfThumbnailBox').style.display = 'block';
+  } else {
+    document.getElementById('pfVideoFile').value = '';
+    document.getElementById('pfVideo').value = '';
+    document.getElementById('pfVideoVid').src = '';
+    document.getElementById('pfVideoPreview').classList.remove('show');
+    document.getElementById('pfVideoClear').classList.remove('show');
+    document.getElementById('pfVideoBox').style.display = 'block';
+  }
+}
+// If the admin types a URL manually instead of uploading a file, show a live preview for it too.
+function onUrlFieldInput(type){
+  const val = document.getElementById(type === 'thumbnail' ? 'pfThumbnail' : 'pfVideo').value.trim();
+  if(!val) return;
+  if(type === 'thumbnail'){
+    document.getElementById('pfThumbnailImg').src = val;
+    document.getElementById('pfThumbnailPreview').classList.add('show');
+  } else {
+    document.getElementById('pfVideoVid').src = val;
+    document.getElementById('pfVideoPreview').classList.add('show');
+  }
+}
+async function showMediaPreviewFromValue(type, value){
+  if(!value) return;
+  const src = await resolveMediaSrc(value);
+  if(!src) return;
+  if(type === 'thumbnail'){
+    document.getElementById('pfThumbnailImg').src = src;
+    document.getElementById('pfThumbnailPreview').classList.add('show');
+    document.getElementById('pfThumbnailClear').classList.add('show');
+    document.getElementById('pfThumbnailBox').style.display = 'none';
+  } else {
+    document.getElementById('pfVideoVid').src = src;
+    document.getElementById('pfVideoPreview').classList.add('show');
+    document.getElementById('pfVideoClear').classList.add('show');
+    document.getElementById('pfVideoBox').style.display = 'none';
+  }
+}
+
+
+function defaultDB(){
+  return {
+    users: {
+      admin: { id: 'u_admin', username:'admin', email:'admin@panel.com', password:'admin123', role:'admin', balance:0, joined: nowStr(), referralCode:'ADMIN00', referredBy:null, banned:false, prefs:{emailNotif:'on'}, customPrices:{} }
+    },
+    // Categories are admin-managed and referenced by ID from every product's
+    // `category` array. This means renaming a category updates it everywhere
+    // (product tags, filter tabs) instantly, and products never go stale.
+    categories: [
+      { id: 'cat_root', name: 'Root' },
+      { id: 'cat_nonroot', name: 'Non-Root' },
+      { id: 'cat_freefire', name: 'Free Fire' }
+    ],
+    // Platforms are admin-managed the same way categories are (add/rename/
+    // delete from the admin panel), and drive the "Platform" filter row on
+    // the Buy Keys page (see renderPlatformTabs). Kept as a separate list
+    // rather than product-tagged, so admins can curate the filter options
+    // without needing to edit every product.
+    platforms: [
+      { id: 'plat_windows', name: 'Windows' },
+      { id: 'plat_android', name: 'Android' },
+      { id: 'plat_ios', name: 'iOS' },
+      { id: 'plat_pc', name: 'PC / Emulator' }
+    ],
+    products: [
+      {
+        id: 'p_default',
+        category: ["cat_root", "cat_nonroot", "cat_freefire"],
+        platform: ["plat_android"],
+        title: "BR MOD CRACK FF ROOT ANDROID",
+        thumbnail: "https://raw.githubusercontent.com/usahe439-cmd/Yeshv/refs/heads/main/filename.jpg",
+        video: "https://usahe439-cmd.github.io/Yrd/my_folder.mp4",
+        features: ["Silent Aim", "Aim Magnet", "Speed"],
+        prices: [
+          { days: "1 Days", price: 40, keys: ["DEMO-1D-AAAA1","DEMO-1D-AAAA2","DEMO-1D-AAAA3"], resellerPrice: null },
+          { days: "3 Days", price: 60, keys: ["DEMO-3D-BBBB1","DEMO-3D-BBBB2"], resellerPrice: null },
+          { days: "7 Days", price: 120, keys: ["DEMO-7D-CCCC1"], resellerPrice: null }
+        ],
+        updateLink: "#",
+        feedbackLink: "#",
+        enabled: true
+      }
+    ],
+    deposits: [],
+    orders: [],
+    tickets: [],
+    sellers: [
+      {name:'@syahrulnewera', spend:5400},
+      {name:'@9918595291', spend:3200},
+      {name:'@Jituuuu', spend:2100},
+      {name:'@NAMZI#INDO', spend:1800},
+      {name:'@ABI123', spend:1500}
+    ],
+    notices: [
+      { id: uid('nt'), text: 'Welcome! Keep 500+ balance for account safety.', date: nowStr() }
+    ],
+    settings: {
+      upiId: 'yourstore@upi',
+      upiName: 'Admin Panel Store',
+      telegramGroup: 'https://t.me/your_group',
+      // Controls where the floating bottom-right Telegram button opens.
+      // Kept separate from telegramGroup (used by the "Join Telegram Group"
+      // button elsewhere) so the admin can point the floating button at a
+      // different link (e.g. a support contact) if they want.
+      telegramFabLink: 'https://t.me/your_group',
+      noticeText: 'Keep 500+ balance for account safety.',
+      storyText: 'We are a reseller platform providing premium game keys with instant delivery, secure payments, and 24/7 support. This Story page is fully editable by the admin from the Admin Panel → Site Settings tab.',
+      // Global reseller discount — applied to every product/tier that doesn't
+      // have its own product-specific resellerPrice set. type: 'percent' | 'fixed'.
+      resellerDiscount: { type: 'percent', value: 0 },
+      // Maintenance Mode — when ON, users see a full-screen maintenance page
+      // instead of the normal app; the Admin Panel itself stays fully usable.
+      maintenanceMode: false,
+      maintenanceTitle: '⚠️ Bot Under Maintenance',
+      maintenanceMessage: 'We are currently updating the system.\nPlease try again later.'
+    }
+  };
+}
+
+const DB = {
+  data: null,
+  load(){
+    if(this.data) return this.data;
+    try{
+      const raw = localStorage.getItem(DB_KEY);
+      this.data = raw ? JSON.parse(raw) : defaultDB();
+    }catch(e){
+      this.data = defaultDB();
+    }
+    // Backfill any keys added in later versions so existing saved data doesn't break.
+    const fresh = defaultDB();
+    const categoriesWereMissing = this.data.categories === undefined;
+    for(const k of Object.keys(fresh)){
+      if(this.data[k] === undefined) this.data[k] = fresh[k];
+    }
+    // Migrate old saved data: every price tier needs a `keys` stock array,
+    // and every order needs a `keys` array (older orders only had a single `key`).
+    (this.data.products||[]).forEach(p=>{
+      (p.prices||[]).forEach(pr=>{
+        if(!Array.isArray(pr.keys)) pr.keys = [];
+        // Product-specific reseller price override — absent on data saved
+        // before this feature existed. null = "no override, use global rule".
+        if(pr.resellerPrice === undefined) pr.resellerPrice = null;
+      });
+      if(!Array.isArray(p.category)) p.category = [];
+      if(!Array.isArray(p.platform)) p.platform = [];
+    });
+    // Older saves stored `product.category` as plain display strings
+    // (e.g. "ROOT + NONROOT"). Convert those into real managed category
+    // records (with stable IDs) exactly once, so nothing already saved
+    // by a user silently disappears when this feature is introduced.
+    if(categoriesWereMissing){
+      const nameToId = {};
+      const migratedCats = [];
+      (this.data.products||[]).forEach(p=>{
+        p.category = (p.category||[]).map(tag=>{
+          const name = String(tag).trim();
+          if(!name) return null;
+          const key = name.toLowerCase();
+          if(!nameToId[key]){
+            const id = uid('cat');
+            nameToId[key] = id;
+            migratedCats.push({ id, name });
+          }
+          return nameToId[key];
+        }).filter(Boolean);
+      });
+      this.data.categories = migratedCats.length ? migratedCats : fresh.categories;
+    }
+    (this.data.orders||[]).forEach(o=>{
+      if(!Array.isArray(o.keys)) o.keys = o.key ? [o.key] : [];
+    });
+    // Backfill the global reseller-discount setting for data saved before it existed.
+    if(!this.data.settings.resellerDiscount){
+      this.data.settings.resellerDiscount = { type:'percent', value:0 };
+    }
+    // Backfill the floating Telegram button's link for data saved before it existed —
+    // default it to whatever the existing community Telegram Group link already is.
+    if(this.data.settings.telegramFabLink === undefined){
+      this.data.settings.telegramFabLink = this.data.settings.telegramGroup || '';
+    }
+    // Backfill Maintenance Mode settings for data saved before this feature existed.
+    if(this.data.settings.maintenanceMode === undefined) this.data.settings.maintenanceMode = false;
+    if(this.data.settings.maintenanceTitle === undefined) this.data.settings.maintenanceTitle = '⚠️ Bot Under Maintenance';
+    if(this.data.settings.maintenanceMessage === undefined){
+      this.data.settings.maintenanceMessage = 'We are currently updating the system.\nPlease try again later.';
+    }
+    // Backfill a stable User ID and the custom-pricing map on every existing user.
+    Object.values(this.data.users||{}).forEach(u=>{
+      if(!u.id) u.id = uid('u');
+      if(!u.customPrices) u.customPrices = {};
+    });
+    return this.data;
+  },
+  save(){
+    try{
+      localStorage.setItem(DB_KEY, JSON.stringify(this.data));
+    }catch(e){
+      alert('⚠️ Browser storage is full and the latest change could not be saved. Try clearing some old orders/deposits, or check your browser\'s storage settings.');
+    }
+  },
+};
+
+function currentUsername(){ return sessionStorage.getItem('currentUser'); }
+function currentUser(){
+  const uname = currentUsername();
+  if(!uname) return null;
+  return DB.load().users[uname] || null;
+}
+function isAdmin(){
+  const u = currentUser();
+  return !!u && u.role === 'admin';
+}
+
+/* =====================================================================
+   LOGIN / REGISTER
+   ===================================================================== */
+function showPage(page){
+  document.querySelectorAll('#loginView .page').forEach(p => p.classList.remove('active'));
+  if(page === 'register'){
+    document.getElementById('registerPage').classList.add('active');
+  } else {
+    document.getElementById('loginPage').classList.add('active');
+  }
+}
+
+/* Automatic referral capture: if the site was opened via a link like
+   ?ref=CODE, pre-fill that code into the signup form's referral field and
+   jump straight to the Create Account page so the visitor doesn't have to
+   dig for it. Runs once at load time. */
+function captureReferralFromUrl(){
+  const params = new URLSearchParams(window.location.search);
+  const ref = params.get('ref');
+  if(ref){
+    const field = document.getElementById('regReferralCode');
+    if(field) field.value = ref;
+    showPage('register');
+  }
+}
+captureReferralFromUrl();
+
+function validateLogin(){
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const db = DB.load();
+  const u = db.users[username];
+
+  if(!u || u.password !== password){
+    alert('Invalid details');
+    return;
+  }
+  if(u.banned){
+    alert('❌ Your account has been banned. Contact support.');
+    return;
+  }
+  sessionStorage.setItem('loggedIn', 'true');
+  sessionStorage.setItem('currentUser', username);
+  enterDashboard();
+}
+
+function registerUser(){
+  const username = document.getElementById('regUsername').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+  if(!username || !email || !password){
+    alert('Please fill all fields');
+    return;
+  }
+  if(password !== confirmPassword){
+    alert('Passwords do not match');
+    return;
+  }
+  const db = DB.load();
+  if(db.users[username]){
+    alert('Username already exists, please choose another one.');
+    return;
+  }
+
+  // Referral: captured automatically from ?ref=CODE in the URL into #regReferralCode
+  // (see captureReferralFromUrl below), but the field stays editable so a user can
+  // also type a code in manually. Either way, a valid code credits the referrer.
+  const refCodeField = document.getElementById('regReferralCode');
+  const refCode = refCodeField ? refCodeField.value.trim() : '';
+  let referredBy = null;
+  if(refCode){
+    const referrer = Object.values(db.users).find(u => u.referralCode === refCode);
+    if(referrer){
+      referredBy = referrer.username;
+      referrer.balance = Math.round((referrer.balance + 10) * 100) / 100;
+      referrer.referralEarnings = Math.round(((referrer.referralEarnings||0) + 10) * 100) / 100;
+    }
+  }
+
+  db.users[username] = {
+    id: uid('u'), username, email, password, role:'user', balance:0, joined: nowStr(),
+    referralCode: username.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8) || uid('REF').toUpperCase(),
+    referredBy, referralEarnings:0, banned:false, prefs:{emailNotif:'on'}, customPrices:{}
+  };
+  DB.save();
+
+  sessionStorage.setItem('loggedIn', 'true');
+  sessionStorage.setItem('currentUser', username);
+  enterDashboard();
+}
+
+function handleGoogleLogin(){
+  alert('ℹ️ Google Sign-In needs a real backend OAuth setup (Client ID + server verification) to work securely.\nThis demo only supports username/password login — ask your developer to wire up Google OAuth on the server side.');
+}
+
+function handleForgotPassword(){
+  const username = prompt('Enter your username to reset your password:');
+  if(!username) return;
+  const db = DB.load();
+  const u = db.users[username.trim()];
+  if(!u){
+    alert('No account found with that username.');
+    return;
+  }
+  const newPass = prompt(`Enter a new password for "${username}":\n(In production this step would be a secure emailed reset link, not a prompt.)`);
+  if(!newPass) return;
+  u.password = newPass;
+  DB.save();
+  alert('✅ Password updated. You can log in now.');
+}
+
+function handleChangeGmail(){
+  const username = prompt('Enter your username to update your email:');
+  if(!username) return;
+  const db = DB.load();
+  const u = db.users[username.trim()];
+  if(!u){
+    alert('No account found with that username.');
+    return;
+  }
+  const pass = prompt('Enter your password to confirm:');
+  if(u.password !== pass){
+    alert('❌ Incorrect password.');
+    return;
+  }
+  const newEmail = prompt('Enter your new email address:', u.email || '');
+  if(!newEmail) return;
+  u.email = newEmail;
+  DB.save();
+  alert('✅ Email updated.');
+}
+
+/* ---------- Linking logic between the two views ---------- */
+function enterDashboard(){
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('dashboardView').style.display = 'flex';
+  document.getElementById('navAdmin').style.display = isAdmin() ? 'flex' : 'none';
+  showSection('dashboardHome');
+  startSuspensionWatch();
+  applyMaintenanceMode();
+}
+function exitToLogin(){
+  stopSuspensionWatch();
+  sessionStorage.removeItem('loggedIn');
+  sessionStorage.removeItem('currentUser');
+  document.getElementById('loginForm').reset();
+  document.getElementById('dashboardView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'flex';
+  showPage('login');
+  maintenanceLoginBypass = false;
+  applyMaintenanceMode();
+}
+
+/* Restore session on page refresh instead of forcing a re-login every time. */
+(function restoreSession(){
+  if(sessionStorage.getItem('loggedIn') === 'true' && currentUser()){
+    document.addEventListener('DOMContentLoaded', enterDashboard);
+  }
+})();
+
+/* =====================================================================
+   INSTANT SUSPENSION LOGOUT
+   ---------------------------------------------------------------------
+   The moment an admin flips a user's status to "Suspended" (umToggleBan),
+   that user must be kicked out immediately with a broadcast-style modal —
+   even if they're already mid-session in another tab/window. Two
+   mechanisms cover that:
+     1. The 'storage' event fires in every OTHER tab of the same browser
+        the instant localStorage changes — this is what makes it "instant"
+        for the common real case of admin + user open in separate tabs.
+     2. A short interval poll as a fallback for any environment where the
+        storage event doesn't fire (e.g. same-tab testing).
+   ===================================================================== */
+let suspensionCheckInterval = null;
+function startSuspensionWatch(){
+  if(suspensionCheckInterval) return;
+  suspensionCheckInterval = setInterval(checkSuspensionStatus, 2000);
+}
+function stopSuspensionWatch(){
+  if(suspensionCheckInterval){ clearInterval(suspensionCheckInterval); suspensionCheckInterval = null; }
+}
+function checkSuspensionStatus(){
+  if(sessionStorage.getItem('loggedIn') !== 'true') return;
+  const uname = currentUsername();
+  if(!uname) return;
+  const u = DB.load().users[uname];
+  if(u && u.banned){
+    triggerSuspensionLogout();
+  }
+}
+function triggerSuspensionLogout(){
+  stopSuspensionWatch();
+  sessionStorage.removeItem('loggedIn');
+  sessionStorage.removeItem('currentUser');
+  document.getElementById('dashboardView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'flex';
+  showPage('login');
+  document.getElementById('suspendedModal').classList.add('show');
+  maintenanceLoginBypass = false;
+  applyMaintenanceMode();
+}
+function closeSuspendedModal(){
+  document.getElementById('suspendedModal').classList.remove('show');
+}
+window.addEventListener('storage', function(e){
+  if(e.key === DB_KEY){
+    DB.data = null; // drop the cached copy so the next load() re-reads the fresh data another tab just saved
+    checkSuspensionStatus();
+    applyMaintenanceMode();
+  }
+});
+
+/* =====================================================================
+   MAINTENANCE MODE
+   ---------------------------------------------------------------------
+   Controlled entirely from Admin Panel → Site Settings → Maintenance Mode
+   (see saveMaintenanceSettings). When ON, every non-admin visitor sees the
+   full-screen #maintenanceOverlay instead of the app:
+     - Not logged in yet: overlay covers the login page too (a real visitor
+       has no way to prove they're the admin until they log in), but a
+       small "Admin? Login here" link temporarily reveals the login form
+       so the admin can still get in — full admin access is never blocked.
+     - Already logged in as a non-admin: overlay layers on top of whatever
+       section they were viewing; nothing is closed or logged out, so
+       flipping the mode back OFF restores them right where they were.
+     - Logged in as admin: overlay never shows, regardless of the setting.
+   Reacts within ~2s via the same poll + 'storage' event pattern already
+   used for instant-suspension-logout above, so it applies live without
+   needing a page refresh in either direction.
+   ===================================================================== */
+let maintenanceLoginBypass = false; // set true only via the "Admin? Login here" link; reset on logout
+function applyMaintenanceMode(){
+  const overlay = document.getElementById('maintenanceOverlay');
+  if(!overlay) return;
+  const db = DB.load();
+  const isLoggedIn = sessionStorage.getItem('loggedIn') === 'true' && !!currentUser();
+  const shouldBlock = !!db.settings.maintenanceMode && (isLoggedIn ? !isAdmin() : !maintenanceLoginBypass);
+  if(shouldBlock){
+    document.getElementById('maintTitle').innerText = db.settings.maintenanceTitle || '⚠️ Bot Under Maintenance';
+    document.getElementById('maintMessage').innerText = db.settings.maintenanceMessage || '';
+    overlay.style.display = 'flex';
+  } else {
+    overlay.style.display = 'none';
+  }
+}
+/** The small "Admin? Login here" link on the maintenance page — temporarily
+ *  reveals the login form underneath so the admin can still authenticate.
+ *  Resets on logout (see exitToLogin) so the next visitor sees the block again. */
+function dismissMaintenanceForAdminLogin(){
+  maintenanceLoginBypass = true;
+  applyMaintenanceMode();
+}
+let maintenanceCheckInterval = null;
+function startMaintenanceWatch(){
+  if(maintenanceCheckInterval) return;
+  maintenanceCheckInterval = setInterval(applyMaintenanceMode, 2000);
+}
+startMaintenanceWatch();
+applyMaintenanceMode(); // apply immediately at load too, don't wait for the first interval tick
+
+/* =====================================================================
+   SECTION SWITCHER (replaces every dead .php link with a real in-page view)
+   ===================================================================== */
+const ALL_SECTIONS = [
+  'dashboardHome','newCodeSection','depositSection','myKeysSection','historySection',
+  'referSection','supportSection','profileSection','settingsSection',
+  'notificationsSection','storySection','adminSection'
+];
+const NAV_MAP = {
+  dashboardHome:'navDashboard', newCodeSection:'navBuyKeys', depositSection:'navDeposit',
+  myKeysSection:'navMyKeys', historySection:'navHistory', referSection:'navRefer',
+  supportSection:'navSupport', profileSection:'navProfile', adminSection:'navAdmin'
+};
+
+function showSection(id){
+  if(id === 'adminSection' && !isAdmin()){
+    alert('❌ Admin access only.');
+    id = 'dashboardHome';
+  }
+  ALL_SECTIONS.forEach(s => { document.getElementById(s).style.display = (s === id) ? 'block' : 'none'; });
+  document.querySelectorAll('.sidebar .menu-item').forEach(el => el.classList.remove('active'));
+  if(NAV_MAP[id]) document.getElementById(NAV_MAP[id]).classList.add('active');
+
+  // Render whatever that section needs, fresh, every time it's opened.
+  renderDashboardHome();
+  if(id === 'newCodeSection') showProductGrid();
+  if(id === 'depositSection') renderDepositSection();
+  if(id === 'myKeysSection') renderMyKeys();
+  if(id === 'historySection') renderHistory();
+  if(id === 'referSection') renderReferSection();
+  if(id === 'supportSection') renderSupportSection();
+  if(id === 'profileSection') renderProfileSection();
+  if(id === 'settingsSection') renderSettingsSection();
+  if(id === 'notificationsSection') renderNotifications();
+  if(id === 'storySection') renderStorySection();
+  if(id === 'adminSection') renderAdminAll();
+
+  closeSidebar();
+}
+
+/* =====================================================================
+   DASHBOARD HOME (balance, notice, stats, top sellers)
+   ===================================================================== */
+function computeStats(){
+  const db = DB.load();
+  const users = Object.values(db.users);
+  const today = new Date().toDateString();
+  const now = new Date();
+  const isThisMonth = d => { const dd = new Date(d); return dd.getMonth() === now.getMonth() && dd.getFullYear() === now.getFullYear(); };
+
+  const todayOrders = db.orders.filter(o => new Date(o.date).toDateString() === today);
+  const monthOrders = db.orders.filter(o => isThisMonth(o.date));
+
+  return {
+    totalUsers: users.filter(u => u.role !== 'admin').length,
+    totalResellers: users.filter(u => u.role === 'reseller').length,
+    todaySalesAmount: todayOrders.reduce((s,o)=>s+o.total,0),
+    todaySalesCount: todayOrders.length,
+    monthSalesAmount: monthOrders.reduce((s,o)=>s+o.total,0),
+    monthSalesCount: monthOrders.length,
+    pendingDeposits: db.deposits.filter(d=>d.status==='pending').length,
+    openTickets: db.tickets.filter(t=>t.status==='open').length
+  };
+}
+
+function renderDashboardHome(){
+  const u = currentUser();
+  if(!u) return;
+  const db = DB.load();
+
+  document.getElementById('balanceAmount').innerText = money(u.balance);
+  document.getElementById('noticeText').innerText = db.settings.noticeText;
+  document.getElementById('telegramGroupLink').href = db.settings.telegramGroup;
+
+  const stats = computeStats();
+  document.getElementById('statTodaySales').innerText = stats.todaySalesCount;
+  document.getElementById('statTodaySub').innerText = `Total: ${money(stats.todaySalesAmount)}`;
+  document.getElementById('statMyUsers').innerText = stats.totalUsers;
+  document.getElementById('statMonthSales').innerText = stats.monthSalesCount;
+  document.getElementById('statMonthSub').innerText = `Total: ${money(stats.monthSalesAmount)}`;
+  document.getElementById('statMyResellers').innerText = stats.totalResellers;
+
+  // Notification badge = unread count for this user
+  const readIds = JSON.parse(localStorage.getItem('readNotices_' + u.username) || '[]');
+  const unread = db.notices.filter(n => !readIds.includes(n.id)).length;
+  const badge = document.getElementById('notifBadge');
+  if(unread > 0){ badge.style.display='flex'; badge.innerText = unread > 9 ? '9+' : unread; }
+  else { badge.style.display = 'none'; }
+
+  // Top sellers leaderboard (admin-editable in Admin Panel → Leaderboard)
+  const sellers = [...db.sellers].filter(s=>s.name.trim()!=='').sort((a,b)=>b.spend-a.spend);
+  let html = '';
+  sellers.forEach((s,i)=>{
+    html += `<div class="seller-row"><div>#${i+1}</div><div>${escapeHtml(s.name)}</div><div><span class="role-tag">RESELL</span></div></div>`;
+  });
+  document.getElementById('topSellerList').innerHTML = html || '<div class="empty-row">No sellers yet</div>';
+}
+
+/* =====================================================================
+   BUY KEYS: product grid + per-product detail widget
+   ===================================================================== */
+let currentCategoryFilter = 'all'; // 'all' or a category id — set by the filter tabs below
+let currentPlatformFilter = 'all'; // 'all' or a platform id — set by the platform filter tabs below
+let currentSearchQuery = '';       // free-text query from the "SEARCH PRODUCT" box below
+
+function showProductGrid(){
+  renderProductCategoryTabs();
+  renderPlatformTabs();
+  pickAndShowMatchingProduct();
+}
+
+/* Filter tab bar — one tab per admin-managed category, plus "All".
+   Rebuilt every time so newly added/renamed/deleted categories show up instantly. */
+function renderProductCategoryTabs(){
+  const db = DB.load();
+  const wrap = document.getElementById('productCategoryTabs');
+  // If the currently-selected category was deleted by the admin, fall back to "All".
+  if(currentCategoryFilter !== 'all' && !db.categories.some(c => c.id === currentCategoryFilter)){
+    currentCategoryFilter = 'all';
+  }
+  let html = `<div class="cat-tab ${currentCategoryFilter==='all'?'active':''}" onclick="selectProductCategory('all')">All Services</div>`;
+  db.categories.forEach(c => {
+    html += `<div class="cat-tab ${currentCategoryFilter===c.id?'active':''}" onclick="selectProductCategory('${c.id}')">${escapeHtml(c.name)}</div>`;
+  });
+  wrap.innerHTML = html;
+}
+function selectProductCategory(catId){
+  currentCategoryFilter = catId;
+  renderProductCategoryTabs();
+  pickAndShowMatchingProduct();
+}
+
+/* Platform filter tab bar — one tab per admin-managed platform, plus "All
+   Systems". Fully mirrors renderProductCategoryTabs()/selectProductCategory()
+   above, so it's just as admin-manageable (add/rename/delete from Admin
+   Panel → Filter Dashboard → Platforms). */
+function renderPlatformTabs(){
+  const db = DB.load();
+  const wrap = document.getElementById('platformTabs');
+  if(currentPlatformFilter !== 'all' && !db.platforms.some(p => p.id === currentPlatformFilter)){
+    currentPlatformFilter = 'all';
+  }
+  let html = `<div class="cat-tab ${currentPlatformFilter==='all'?'active':''}" onclick="selectPlatform('all')">All Systems</div>`;
+  db.platforms.forEach(p => {
+    html += `<div class="cat-tab ${currentPlatformFilter===p.id?'active':''}" onclick="selectPlatform('${p.id}')">${escapeHtml(p.name)}</div>`;
+  });
+  wrap.innerHTML = html;
+}
+function selectPlatform(platId){
+  currentPlatformFilter = platId;
+  renderPlatformTabs();
+  pickAndShowMatchingProduct();
+}
+
+/* Free-text search box — now drives which single product's details are shown,
+   instead of filtering a card/list. */
+function onProductSearchInput(value){
+  currentSearchQuery = (value || '').trim().toLowerCase();
+  pickAndShowMatchingProduct();
+}
+
+/* Applies the current search + category + platform filters (identical logic
+   to before) and now renders EVERY matching product, one below another,
+   instead of picking just a single one to show. */
+function pickAndShowMatchingProduct(){
+  const db = DB.load();
+  let enabled = db.products.filter(p => p.enabled !== false);
+  if(currentCategoryFilter !== 'all'){
+    enabled = enabled.filter(p => (p.category||[]).includes(currentCategoryFilter));
+  }
+  if(currentPlatformFilter !== 'all'){
+    // Products tagged via the new admin Platform selector are matched by id
+    // (same pattern as `category`). Older products saved before this field
+    // existed have an empty `platform` array — for those only, fall back to
+    // the previous title-matching behavior so nothing already visible on
+    // the Buy Keys page suddenly disappears.
+    const plat = db.platforms.find(p => p.id === currentPlatformFilter);
+    enabled = enabled.filter(p => {
+      if((p.platform||[]).length) return p.platform.includes(currentPlatformFilter);
+      return plat ? p.title.toLowerCase().includes(plat.name.toLowerCase()) : false;
+    });
+  }
+  if(currentSearchQuery){
+    enabled = enabled.filter(p => p.title.toLowerCase().includes(currentSearchQuery));
+  }
+
+  if(enabled.length === 0){
+    document.getElementById('productEmptyState').style.display = 'block';
+    document.getElementById('productDetailBox').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('productEmptyState').style.display = 'none';
+  document.getElementById('productDetailBox').style.display = 'flex';
+
+  renderProductList(enabled);
+}
+
+/* Renders one .newcode-box per product in `products`, in order, into the
+   #productDetailBox wrapper — this is the actual fix: previously this step
+   picked a single product and called openProduct(id) once. Now it builds one
+   box per product (buildAndAppend loop / map, as requested) and populates
+   each one the same way openProduct() always did, just scoped to that box's
+   own suffixed element IDs so multiple boxes can coexist on the page. */
+function renderProductList(products){
+  const wrap = document.getElementById('productDetailBox');
+  wrap.innerHTML = products.map(p => productBoxTemplate(p.id)).join('');
+  products.forEach(p => openProduct(p.id));
+}
+
+/* Exact same markup as the original single hardcoded product box (same
+   classes, same structure, same styling/animations) — just with every id
+   suffixed by the product id so many of these can exist on the page at once. */
+function productBoxTemplate(pid){
+  return `
+        <div class="newcode-box" data-product-id="${pid}">
+          <div class="top-bar" id="topTags-${pid}"></div>
+
+          <div class="video-box" onclick="toggleVideo('${pid}')">
+            <div class="glow-border"></div>
+            <img class="thumbnail" id="thumbnail-${pid}" src="" alt="Thumbnail">
+            <video id="myVideo-${pid}" src="" preload="metadata" playsinline webkit-playsinline="true" disablepictureinpicture controlsList="nodownload noplaybackrate"></video>
+            <div class="video-spinner" id="videoSpinner-${pid}"></div>
+            <div class="video-error" id="videoError-${pid}">
+              <i class="fa fa-triangle-exclamation"></i>
+              <span>This video can't be played in your browser.<br>Try updating your browser or use a different device.</span>
+            </div>
+            <div class="control-btn play" id="controlBtn-${pid}"></div>
+          </div>
+
+          <h2 class="newcode-title" id="productTitle-${pid}"></h2>
+
+          <div id="featureList-${pid}"></div>
+
+          <div class="nc-btn-row">
+            <button class="nc-btn blue" id="updateBtn-${pid}">⬇ CHECK UPDATE</button>
+            <button class="nc-btn red" id="videoBtn-${pid}">▶ VIDEO/FEEDBACK</button>
+          </div>
+
+          <button class="nc-btn buy-reseller" onclick="togglePrice('${pid}')">BUY RESELLER KEY</button>
+
+          <div class="price-section" id="priceSection-${pid}">
+            <div id="priceList-${pid}"></div>
+          </div>
+        </div>`;
+}
+
+function openProduct(id){
+  const db = DB.load();
+  const product = db.products.find(p => p.id === id);
+  if(!product) return;
+
+  document.getElementById('productTitle-'+id).innerText = product.title;
+  document.getElementById('updateBtn-'+id).onclick = () => window.open(product.updateLink, '_blank');
+  document.getElementById('videoBtn-'+id).onclick = () => window.open(product.feedbackLink, '_blank');
+
+  // reset video/thumbnail/spinner/error state for this product's own box
+  const thumbEl = document.getElementById('thumbnail-'+id);
+  const videoEl = document.getElementById('myVideo-'+id);
+  const spinnerEl = document.getElementById('videoSpinner-'+id);
+  const errorEl = document.getElementById('videoError-'+id);
+  const cbtn = document.getElementById('controlBtn-'+id);
+
+  thumbEl.style.display = 'block';
+  videoEl.style.display = 'none';
+  spinnerEl.classList.remove('show');
+  errorEl.classList.remove('show');
+  cbtn.style.display = '';
+  cbtn.classList.remove('pause','hide'); cbtn.classList.add('play');
+  document.getElementById('priceSection-'+id).classList.remove('show');
+
+  setMediaElementSrc(thumbEl, product.thumbnail);
+  setMediaElementSrc(videoEl, product.video);
+
+  // Each product box owns its own <video>, so these handlers are bound once
+  // per box right here instead of once globally for a single shared element.
+  videoEl.onclick = function(e){ e.stopPropagation(); toggleVideo(id); };
+  videoEl.onended = function(){
+    thumbEl.style.display = 'block';
+    videoEl.style.display = 'none';
+    cbtn.classList.remove('pause','hide');
+    cbtn.classList.add('play');
+  };
+  videoEl.onerror = function(){
+    spinnerEl.classList.remove('show');
+    videoEl.style.display = 'none';
+    thumbEl.style.display = 'block';
+    cbtn.classList.remove('pause','hide');
+    cbtn.classList.add('play');
+    errorEl.classList.add('show');
+  };
+
+  const tagBox = document.getElementById('topTags-'+id);
+  tagBox.innerHTML = '';
+  (product.category||[]).forEach(catId => {
+    const cat = db.categories.find(c => c.id === catId);
+    const label = cat ? cat.name : catId;
+    let div = document.createElement('div');
+    div.className = 'tag ' + (label.toLowerCase().includes('root') ? 'root' : 'ff');
+    div.innerText = label;
+    tagBox.appendChild(div);
+  });
+
+  const featureBox = document.getElementById('featureList-'+id);
+  featureBox.innerHTML = '';
+  product.features.forEach(f => {
+    let div = document.createElement('div');
+    div.className = 'feature';
+    div.innerText = f;
+    featureBox.appendChild(div);
+  });
+
+  const priceBox = document.getElementById('priceList-'+id);
+  renderPriceCardsInto(priceBox, product);
+}
+
+/* Builds the plan/qty/BUY price-card rows for a given product into the
+   #priceList container on the product details page. */
+function renderPriceCardsInto(container, product){
+  const viewer = currentUser();
+  container.innerHTML = '';
+  product.prices.forEach((p, idx) => {
+    const stock = (p.keys || []).length;
+    const outOfStock = stock === 0;
+    const eff = getEffectivePrice(product, idx, viewer);
+    const hasDiscount = eff.price !== p.price;
+    const tagHtml = eff.source === 'custom' ? '<span class="price-tag custom">CUSTOM PRICE</span>'
+                  : eff.source === 'reseller' ? '<span class="price-tag reseller">RESELLER PRICE</span>' : '';
+    const priceHtml = hasDiscount
+      ? `<span class="price-strike">₹${p.price}.00</span><b>₹${eff.price}.00</b>${tagHtml}`
+      : `<b>₹${p.price}.00</b>`;
+    container.innerHTML += `
+    <div class="price-card">
+      <div class="price-info">${escapeHtml(p.days)}<br>${priceHtml}<br><span style="color:${outOfStock?'#ff0040':'#00ff88'};font-size:10px;">${outOfStock?'OUT OF STOCK':stock+' in stock'}</span></div>
+      <div class="qty-box">
+        <button class="qty-btn" onclick="changeQty(this,-1)" ${outOfStock?'disabled':''}>-</button>
+        <input type="number" class="qty-input" value="1" min="1" max="${stock}" data-price="${eff.price}" data-days="${escapeHtml(p.days)}" data-tier-idx="${idx}" data-product-id="${product.id}" ${outOfStock?'disabled':''}>
+        <button class="qty-btn" onclick="changeQty(this,1)" ${outOfStock?'disabled':''}>+</button>
+      </div>
+      <button class="buy-btn" onclick="buyNow(this)" ${outOfStock?'disabled style="opacity:0.4;cursor:not-allowed;"':''}>${outOfStock?'SOLD OUT':'BUY'}</button>
+    </div>`;
+  });
+}
+
+function togglePrice(pid){ document.getElementById('priceSection-'+pid).classList.toggle('show'); }
+
+function toggleVideo(pid){
+  const video = document.getElementById('myVideo-'+pid);
+  const thumb = document.getElementById('thumbnail-'+pid);
+  const btn = document.getElementById('controlBtn-'+pid);
+  const spinner = document.getElementById('videoSpinner-'+pid);
+  const errorBox = document.getElementById('videoError-'+pid);
+
+  if(errorBox.classList.contains('show')) return; // already known to be unplayable — nothing to toggle
+
+  if(video.paused){
+    if(!video.currentSrc){
+      // No video was ever uploaded for this product — there's nothing to play.
+      return;
+    }
+    thumb.style.display = 'none';
+    video.style.display = 'block';
+    btn.classList.remove('play');
+    btn.classList.add('pause','hide');
+
+    if(video.readyState < 2 /* HAVE_CURRENT_DATA */){
+      // Source is still loading (common right after a product switch, or on a
+      // slow connection) — show a spinner instead of a blank/black frame
+      // while it buffers, then auto-play the instant it's ready.
+      spinner.classList.add('show');
+      const onReady = () => {
+        spinner.classList.remove('show');
+        video.removeEventListener('canplay', onReady);
+        attemptPlay(video, thumb, btn, spinner, errorBox);
+      };
+      video.addEventListener('canplay', onReady);
+    } else {
+      attemptPlay(video, thumb, btn, spinner, errorBox);
+    }
+  } else {
+    video.pause();
+    btn.classList.remove('pause','hide');
+    btn.classList.add('play');
+  }
+}
+
+/** Actually starts playback, and — this is the key fix for browsers/codecs that
+ *  can't decode the uploaded file — catches the rejected play() promise (or a
+ *  fired 'error' event) so the user gets a clear message instead of a video
+ *  element that just sits there showing a black rectangle forever. */
+function attemptPlay(video, thumb, btn, spinner, errorBox){
+  const playPromise = video.play();
+  if(playPromise && typeof playPromise.catch === 'function'){
+    playPromise.catch(() => {
+      spinner.classList.remove('show');
+      video.style.display = 'none';
+      thumb.style.display = 'block';
+      btn.classList.remove('pause','hide');
+      btn.classList.add('play');
+      errorBox.classList.add('show');
+    });
+  }
+}
+
+// NOTE: the myVideo click/ended/error handlers used to be bound once here to a
+// single shared <video id="myVideo">. Now that every product gets its own
+// <video id="myVideo-{pid}">, those handlers are bound per-box inside
+// openProduct() instead (where thumbEl/videoEl/cbtn are already in scope).
+
+function changeQty(btn, val){
+  const input = btn.parentElement.querySelector('.qty-input');
+  let newVal = parseInt(input.value) + val;
+  const max = parseInt(input.getAttribute('max'), 10);
+  if(newVal < 1) newVal = 1;
+  if(!isNaN(max) && max > 0 && newVal > max) newVal = max;
+  input.value = newVal;
+}
+
+/** Automated purchase flow: validates stock, deducts balance, allocates real stock
+ *  keys (single or multiple), logs the order, and shows a confirmation modal with
+ *  one-click copy for each key (and a copy-all option). */
+function buyNow(btn){
+  const u = currentUser();
+  if(!u){ alert('Please log in first.'); return; }
+
+  const card = btn.closest('.price-card');
+  const qtyInput = card.querySelector('.qty-input');
+  const qty = parseInt(qtyInput.value, 10);
+  const days = qtyInput.dataset.days;
+  const tierIdx = parseInt(qtyInput.dataset.tierIdx, 10);
+  const pid = qtyInput.dataset.productId;
+
+  if(!qty || qty < 1){ alert('Enter a valid quantity.'); return; }
+
+  const db = DB.load();
+  const product = db.products.find(p => p.id === pid);
+  if(!product){ alert('Product not found.'); return; }
+  const tier = product.prices[tierIdx];
+  if(!tier){ alert('Price tier not found.'); return; }
+
+  // Recompute the price fresh from the pricing engine rather than trusting
+  // the DOM dataset — this is the single source of truth for what this
+  // exact user should pay, so it can't drift out of sync with admin-side
+  // pricing changes made after the page was rendered.
+  const price = getEffectivePrice(product, tierIdx, u).price;
+  const total = Math.round(qty * price * 100) / 100;
+
+  // 1) Stock check — never sell more than what's actually in stock.
+  const available = (tier.keys || []).length;
+  if(available < qty){
+    alert(`❌ Not enough stock!\nRequested: ${qty}\nAvailable: ${available}\n\nPlease lower the quantity or check back later.`);
+    openProduct(pid);
+    return;
+  }
+
+  // 2) Balance check — shown as a broadcast banner at the top of the screen
+  //    (instead of a blocking browser confirm()), with a direct shortcut to
+  //    the Add Funds / deposit page.
+  if(u.balance < total){
+    showBroadcast('error', 'Insufficient Balance',
+      `You need ${money(total)} for this purchase but your balance is only ${money(u.balance)}. Please recharge your account.`,
+      { actionLabel: 'Add Funds', actionFn: () => showSection('depositSection'), autoHideMs: 8000 }
+    );
+    return;
+  }
+
+  // 3) Deduct balance, pull real keys out of stock (so they can never be resold), log the order.
+  u.balance = Math.round((u.balance - total) * 100) / 100;
+  const purchasedKeys = tier.keys.splice(0, qty);
+
+  const order = {
+    id: uid('ord'), username: u.username, productId: product.id, productTitle: product.title,
+    days, qty, price, total, keys: purchasedKeys, key: purchasedKeys[0], date: nowStr()
+  };
+  db.orders.push(order);
+  DB.save();
+
+  // 4) Confirm the order + show the purchased key(s) with one-click copy,
+  //    plus a broadcast banner so the success message is visible immediately
+  //    at the top of the screen too.
+  showBroadcast('success', 'Purchase Successful', `${product.title} (${days}) purchased for ${money(total)}.`);
+  openPurchaseModal(order);
+  renderDashboardHome();
+}
+
+/* =====================================================================
+   PURCHASE CONFIRMATION MODAL
+   ===================================================================== */
+let modalOrderKeys = [];
+function openPurchaseModal(order){
+  modalOrderKeys = order.keys;
+  document.getElementById('pmSub').innerText = order.keys.length > 1
+    ? `${order.keys.length} keys purchased for ${order.productTitle}` : `Your key for ${order.productTitle} is ready`;
+  document.getElementById('pmSummary').innerHTML = `
+    <div><span>Product</span><b>${escapeHtml(order.productTitle)}</b></div>
+    <div><span>Duration</span><b>${escapeHtml(order.days)}</b></div>
+    <div><span>Quantity</span><b>${order.qty}</b></div>
+    <div><span>Total Paid</span><b>${money(order.total)}</b></div>
+    <div><span>Date</span><b>${order.date}</b></div>
+  `;
+  document.getElementById('pmKeyList').innerHTML = order.keys.map(k => `
+    <div class="key-chip"><span>${escapeHtml(k)}</span><i class="fa fa-copy" onclick="copyPlainText('${escapeHtml(k)}')"></i></div>
+  `).join('');
+  document.getElementById('purchaseModal').classList.add('show');
+}
+function closePurchaseModal(){
+  document.getElementById('purchaseModal').classList.remove('show');
+}
+function copyAllModalKeys(){
+  copyPlainText(modalOrderKeys.join('\n'));
+}
+
+/* =====================================================================
+   DEPOSIT (with a real UPI QR code rendered via QRCode.js)
+   ===================================================================== */
+function renderDepositSection(){
+  const u = currentUser();
+  const db = DB.load();
+
+  const wrap = document.getElementById('depositQrWrap');
+  wrap.innerHTML = '<div class="field-label">Scan to Pay (demo QR — no live payment gateway)</div><div class="qr-wrap" id="depQrBox"></div>' +
+    `<div class="copy-row"><span>${escapeHtml(db.settings.upiId)}</span><i class="fa fa-copy" onclick="copyPlainText('${escapeHtml(db.settings.upiId)}')"></i></div>`;
+
+  const amount = parseFloat(document.getElementById('depositAmount').value) || 1;
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(db.settings.upiId)}&pn=${encodeURIComponent(db.settings.upiName)}&am=${amount.toFixed(2)}&cu=INR`;
+  const qrBox = document.getElementById('depQrBox');
+  qrBox.innerHTML = '';
+  if(window.QRCode){
+    new QRCode(qrBox, { text: upiUrl, width: 160, height: 160, colorDark:'#000000', colorLight:'#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  }
+
+  // Regenerate the QR live as the admin/user changes the amount field.
+  document.getElementById('depositAmount').oninput = () => renderDepositSection();
+
+  const rows = db.deposits.filter(d => d.username === u.username).sort((a,b)=> new Date(b.date)-new Date(a.date));
+  const tbody = document.querySelector('#myDepositsTable tbody');
+  tbody.innerHTML = rows.length ? rows.map(d => `
+    <tr><td>${d.date}</td><td>${money(d.amount)}</td><td>${escapeHtml(d.method)}</td><td>${escapeHtml(d.utr||'-')}</td>
+    <td><span class="badge ${d.status}">${d.status.toUpperCase()}</span></td></tr>
+  `).join('') : '<tr><td colspan="5" class="empty-row">No deposit requests yet</td></tr>';
+}
+
+function submitDepositRequest(){
+  const u = currentUser();
+  if(!u){ alert('Please log in first.'); return; }
+  const amount = parseFloat(document.getElementById('depositAmount').value);
+  const method = document.getElementById('depositMethod').value;
+  const utr = document.getElementById('depositUtr').value.trim();
+
+  if(!amount || amount <= 0){ alert('Enter a valid amount.'); return; }
+  if(!utr){ alert('Enter your UTR / Transaction ID after paying.'); return; }
+
+  const db = DB.load();
+  db.deposits.push({ id: uid('dep'), username: u.username, amount, method, utr, status:'pending', date: nowStr() });
+  DB.save();
+
+  document.getElementById('depositAmount').value = '';
+  document.getElementById('depositUtr').value = '';
+  alert('⏳ Deposit request submitted! Admin will verify and approve it shortly.');
+  renderDepositSection();
+}
+
+/* =====================================================================
+   MY KEYS
+   ===================================================================== */
+function renderMyKeys(){
+  const u = currentUser();
+  const db = DB.load();
+  const rows = db.orders.filter(o => o.username === u.username).sort((a,b)=> new Date(b.date)-new Date(a.date));
+  const tbody = document.querySelector('#myKeysTable tbody');
+  tbody.innerHTML = rows.length ? rows.map(o => {
+    const keys = o.keys && o.keys.length ? o.keys : (o.key ? [o.key] : []);
+    const keysHtml = keys.map(k => `${escapeHtml(k)}<i class="fa fa-copy mini-copy" onclick="copyKeyByLookup(this)" data-key="${escapeHtml(k)}"></i>`).join('<br>');
+    const copyAllBtn = keys.length > 1 ? `<button class="btn-mini" onclick="copyAllKeysForOrder('${o.id}')">Copy All (${keys.length})</button>` : '';
+    return `<tr><td>${escapeHtml(o.productTitle)}</td><td>${escapeHtml(o.days)}</td>
+    <td>${keysHtml || '-'}</td><td>${o.date}</td>
+    <td>${copyAllBtn}</td></tr>`;
+  }).join('') : '<tr><td colspan="5" class="empty-row">No keys purchased yet</td></tr>';
+}
+
+/* =====================================================================
+   HISTORY (deposits + orders merged)
+   ===================================================================== */
+function renderHistory(){
+  const u = currentUser();
+  const db = DB.load();
+  const rows = [
+    ...db.orders.filter(o=>o.username===u.username).map(o => ({type:'Purchase', details:`${o.productTitle} (${o.days})`, amount:-o.total, status:'approved', date:o.date})),
+    ...db.deposits.filter(d=>d.username===u.username).map(d => ({type:'Deposit', details:`${d.method} · UTR ${d.utr||'-'}`, amount:d.amount, status:d.status, date:d.date}))
+  ].sort((a,b)=> new Date(b.date)-new Date(a.date));
+
+  const tbody = document.querySelector('#historyTable tbody');
+  tbody.innerHTML = rows.length ? rows.map(r => `
+    <tr><td>${r.type}</td><td>${escapeHtml(r.details)}</td>
+    <td style="color:${r.amount<0?'#ff0040':'#00ff88'}">${r.amount<0?'-':'+'}${money(Math.abs(r.amount))}</td>
+    <td><span class="badge ${r.status}">${r.status.toUpperCase()}</span></td><td>${r.date}</td></tr>
+  `).join('') : '<tr><td colspan="5" class="empty-row">No history yet</td></tr>';
+}
+
+/* =====================================================================
+   REFER & EARN
+   ===================================================================== */
+function renderReferSection(){
+  const u = currentUser();
+  const db = DB.load();
+  const link = `${window.location.origin}${window.location.pathname}?ref=${u.referralCode}`;
+  document.getElementById('referCode').innerText = u.referralCode;
+  document.getElementById('referLink').innerText = link;
+
+  const referred = Object.values(db.users).filter(x => x.referredBy === u.username);
+  document.getElementById('referCount').innerText = referred.length;
+  document.getElementById('referEarnings').innerText = money(u.referralEarnings||0);
+
+  const tbody = document.querySelector('#referListTable tbody');
+  tbody.innerHTML = referred.length ? referred.map(r => `<tr><td>${escapeHtml(r.username)}</td><td>${r.joined}</td></tr>`).join('')
+    : '<tr><td colspan="2" class="empty-row">No referrals yet — share your link!</td></tr>';
+}
+
+function copyText(elId){
+  const text = document.getElementById(elId).innerText;
+  copyPlainText(text);
+}
+function copyPlainText(text){
+  navigator.clipboard && navigator.clipboard.writeText(text).then(()=>{
+    alert('✅ Copied to clipboard!');
+  }).catch(()=>{
+    alert(text); // fallback so the value is still visible if clipboard access is blocked
+  });
+}
+function copyKeyByLookup(el){
+  copyPlainText(el.getAttribute('data-key'));
+}
+function copyAllKeysForOrder(orderId){
+  const db = DB.load();
+  const o = db.orders.find(x=>x.id===orderId);
+  if(!o) return;
+  const keys = o.keys && o.keys.length ? o.keys : (o.key ? [o.key] : []);
+  copyPlainText(keys.join('\n'));
+}
+
+/* =====================================================================
+   SUPPORT TICKETS
+   ===================================================================== */
+function submitTicket(){
+  const u = currentUser();
+  const subject = document.getElementById('ticketSubject').value.trim();
+  const message = document.getElementById('ticketMessage').value.trim();
+  if(!subject || !message){ alert('Please fill both subject and message.'); return; }
+
+  const db = DB.load();
+  db.tickets.push({ id: uid('tk'), username: u.username, subject, message, status:'open', reply:null, date: nowStr() });
+  DB.save();
+
+  document.getElementById('ticketSubject').value = '';
+  document.getElementById('ticketMessage').value = '';
+  alert('✅ Ticket created! Our team will respond soon.');
+  renderSupportSection();
+}
+
+function renderSupportSection(){
+  const u = currentUser();
+  const db = DB.load();
+  const rows = db.tickets.filter(t=>t.username===u.username).sort((a,b)=> new Date(b.date)-new Date(a.date));
+  const box = document.getElementById('myTicketsList');
+  box.innerHTML = rows.length ? rows.map(t => `
+    <div class="ticket-item">
+      <div class="t-head"><span class="t-subject">${escapeHtml(t.subject)}</span><span class="badge ${t.status}">${t.status.toUpperCase()}</span></div>
+      <div class="t-msg">${escapeHtml(t.message)}</div>
+      ${t.reply ? `<div class="t-reply"><b>Admin reply:</b> ${escapeHtml(t.reply)}</div>` : ''}
+      <div class="n-time">${t.date}</div>
+    </div>
+  `).join('') : '<div class="card empty-row">No support tickets yet</div>';
+}
+
+/* =====================================================================
+   PROFILE
+   ===================================================================== */
+function renderProfileSection(){
+  const u = currentUser();
+  document.getElementById('profileUsername').value = u.username;
+  document.getElementById('profileEmail').value = u.email || '';
+  document.getElementById('profileRole').value = u.role;
+}
+function saveProfile(){
+  const u = currentUser();
+  u.email = document.getElementById('profileEmail').value.trim();
+  DB.save();
+  alert('✅ Profile updated.');
+}
+function changePassword(){
+  const u = currentUser();
+  const cur = document.getElementById('curPassword').value;
+  const next = document.getElementById('newPassword').value;
+  if(u.password !== cur){ alert('❌ Current password is incorrect.'); return; }
+  if(!next){ alert('Enter a new password.'); return; }
+  u.password = next;
+  DB.save();
+  document.getElementById('curPassword').value = '';
+  document.getElementById('newPassword').value = '';
+  alert('✅ Password changed.');
+}
+
+/* =====================================================================
+   SETTINGS (language toggle actually switches a handful of labels)
+   ===================================================================== */
+const LANG_STRINGS = {
+  en: { balanceLabel:'YOUR CURRENT BALANCE', notice:null /* uses admin-set text as-is */ },
+  hi: { balanceLabel:'आपका मौजूदा बैलेंस', notice:'सुरक्षा हेतु 500+ बैलेंस रखें।' }
+};
+function setLang(lang){
+  const u = currentUser();
+  if(u){ u.prefs = u.prefs || {}; u.prefs.lang = lang; DB.save(); }
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  ['langBtnEn','settingsLangEn'].forEach(id=>{ if(lang==='en' && document.getElementById(id)) document.getElementById(id).classList.add('active'); });
+  ['langBtnHi','settingsLangHi'].forEach(id=>{ if(lang==='hi' && document.getElementById(id)) document.getElementById(id).classList.add('active'); });
+
+  document.querySelector('.balance-label').innerText = LANG_STRINGS[lang].balanceLabel;
+  if(lang==='hi'){ document.getElementById('noticeText').innerText = LANG_STRINGS.hi.notice; }
+  else { document.getElementById('noticeText').innerText = DB.load().settings.noticeText; }
+}
+function renderSettingsSection(){
+  const u = currentUser();
+  document.getElementById('settingsEmailNotif').value = (u.prefs && u.prefs.emailNotif) || 'on';
+  const lang = (u.prefs && u.prefs.lang) || 'en';
+  setLang(lang);
+}
+function saveUserPref(){
+  const u = currentUser();
+  u.prefs = u.prefs || {};
+  u.prefs.emailNotif = document.getElementById('settingsEmailNotif').value;
+  DB.save();
+}
+
+/* =====================================================================
+   NOTIFICATIONS
+   ===================================================================== */
+function renderNotifications(){
+  const u = currentUser();
+  const db = DB.load();
+  const list = [...db.notices].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  document.getElementById('notificationsList').innerHTML = list.length ? list.map(n => `
+    <div class="notif-item">${escapeHtml(n.text)}<div class="n-time">${n.date}</div></div>
+  `).join('') : '<div class="card empty-row">No notifications yet</div>';
+
+  // Mark all as read for this user.
+  localStorage.setItem('readNotices_' + u.username, JSON.stringify(list.map(n=>n.id)));
+  renderDashboardHome();
+}
+
+/* =====================================================================
+   STORY
+   ===================================================================== */
+function renderStorySection(){
+  document.getElementById('storyContent').innerText = DB.load().settings.storyText;
+}
+
+/* =====================================================================
+   ADMIN CONTROLLER — full site management
+   ===================================================================== */
+function showAdminTab(tab){
+  document.querySelectorAll('.admin-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('adminPane-' + tab).classList.add('active');
+  document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
+}
+
+function renderAdminAll(){
+  renderAdminOverview();
+  renderAdminUsers();
+  renderAdminCategories();
+  renderAdminPlatforms();
+  renderAdminProducts();
+  resetProductForm();
+  renderAdminDeposits();
+  renderAdminOrders();
+  renderAdminTickets();
+  renderAdminSellers();
+  renderAdminSettingsForm();
+}
+
+function renderAdminOverview(){
+  const s = computeStats();
+  document.getElementById('admTotalUsers').innerText = s.totalUsers;
+  document.getElementById('admTotalResellers').innerText = s.totalResellers;
+  document.getElementById('admTodaySales').innerText = money(s.todaySalesAmount);
+  document.getElementById('admMonthSales').innerText = money(s.monthSalesAmount);
+  document.getElementById('admPendingDeposits').innerText = s.pendingDeposits;
+  document.getElementById('admOpenTickets').innerText = s.openTickets;
+}
+
+/* ---- Users ---- */
+function renderAdminUsers(){
+  const db = DB.load();
+  const tbody = document.querySelector('#admUsersTable tbody');
+  const searchEl = document.getElementById('admUserSearch');
+  const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+  let rows = Object.values(db.users);
+  if(q) rows = rows.filter(u => u.username.toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q));
+  tbody.innerHTML = rows.length ? rows.map(u => `
+    <tr>
+      <td style="color:#666;font-size:11px;">${escapeHtml(u.id||'-')}</td>
+      <td>${escapeHtml(u.username)}</td>
+      <td>${escapeHtml(u.email||'-')}</td>
+      <td>${money(u.balance)}</td>
+      <td><span class="badge ${u.role}">${u.role.toUpperCase()}</span></td>
+      <td>${u.banned ? '<span class="badge banned">SUSPENDED</span>' : '<span class="badge approved">ACTIVE</span>'}</td>
+      <td>${u.joined||'-'}</td>
+      <td>
+        <button class="btn-mini" onclick="openUserManageModal('${u.username}')">Manage</button>
+        <button class="btn-mini" onclick="adminViewUserKeys('${u.username}')">View Keys</button>
+      </td>
+    </tr>
+  `).join('') : '<tr><td colspan="8" class="empty-row">No matching users</td></tr>';
+}
+/* Jump straight to that user's purchase history in the Orders & Keys tab. */
+function adminViewUserKeys(username){
+  showAdminTab('orders');
+  document.getElementById('admOrderUser').value = username;
+  renderAdminOrders();
+}
+
+/* =====================================================================
+   USER MANAGEMENT MODAL — balance, role/reseller upgrade, suspend/activate,
+   and per-user custom pricing, all in one place instead of scattered
+   prompt() dialogs.
+   ===================================================================== */
+let umCurrentUsername = null;
+
+function openUserManageModal(username){
+  const db = DB.load();
+  const u = db.users[username];
+  if(!u) return;
+  umCurrentUsername = username;
+
+  document.getElementById('umUsername').innerText = 'Manage: ' + u.username;
+  document.getElementById('umUserId').innerText = u.id || '-';
+  document.getElementById('umEmail').innerText = u.email || '-';
+  document.getElementById('umBalance').innerText = money(u.balance);
+  document.getElementById('umStatus').innerHTML = u.banned
+    ? '<span class="badge banned">SUSPENDED</span>' : '<span class="badge approved">ACTIVE</span>';
+  document.getElementById('umBalanceAmount').value = '';
+  document.getElementById('umRoleSelect').value = u.role;
+
+  const banBtn = document.getElementById('umBanBtn');
+  banBtn.innerText = u.banned ? 'Activate Account' : 'Suspend Account';
+  // Admins can't be suspended from here — avoids an admin accidentally locking themselves out.
+  banBtn.disabled = (u.role === 'admin');
+  banBtn.style.opacity = banBtn.disabled ? '0.4' : '1';
+
+  renderUmPriceTable(u);
+  document.getElementById('userManageModal').classList.add('show');
+}
+function closeUserManageModal(){
+  document.getElementById('userManageModal').classList.remove('show');
+  umCurrentUsername = null;
+}
+
+/** Builds the per-product/per-tier custom-price override table for the user
+ *  currently open in the modal, pre-filled with any existing overrides. */
+function renderUmPriceTable(u){
+  const db = DB.load();
+  const tbody = document.querySelector('#umPriceTable tbody');
+  let rowsHtml = '';
+  db.products.forEach(p => {
+    p.prices.forEach((tier, idx) => {
+      const key = p.id + '::' + idx;
+      const existing = u.customPrices && u.customPrices[key] !== undefined && u.customPrices[key] !== null
+        ? u.customPrices[key] : '';
+      rowsHtml += `
+        <tr>
+          <td>${escapeHtml(p.title)}</td>
+          <td>${escapeHtml(tier.days)}</td>
+          <td>₹${tier.price}</td>
+          <td><input type="number" min="0" step="0.01" class="finput um-custom-price" data-key="${key}" placeholder="—" value="${existing}"></td>
+        </tr>`;
+    });
+  });
+  tbody.innerHTML = rowsHtml || '<tr><td colspan="4" class="empty-row">No products yet</td></tr>';
+}
+
+function umAdjustBalance(){
+  if(!umCurrentUsername) return;
+  const db = DB.load();
+  const u = db.users[umCurrentUsername];
+  if(!u) return;
+  const n = parseFloat(document.getElementById('umBalanceAmount').value);
+  if(isNaN(n) || n === 0){ alert('Enter a non-zero amount (negative to deduct).'); return; }
+  u.balance = Math.round((u.balance + n) * 100) / 100;
+  DB.save();
+  document.getElementById('umBalance').innerText = money(u.balance);
+  document.getElementById('umBalanceAmount').value = '';
+  renderAdminUsers();
+  renderAdminOverview();
+  showBroadcast('success', 'Balance Updated', `${u.username}'s balance is now ${money(u.balance)}.`, { autoHideMs: 4000 });
+}
+function umSaveRole(){
+  if(!umCurrentUsername) return;
+  const db = DB.load();
+  const u = db.users[umCurrentUsername];
+  if(!u) return;
+  const next = document.getElementById('umRoleSelect').value;
+  u.role = next;
+  DB.save();
+  renderAdminUsers();
+  renderAdminOverview();
+  showBroadcast('success', 'Role Updated', `${u.username} is now ${next.toUpperCase()}.`, { autoHideMs: 4000 });
+}
+function umToggleBan(){
+  if(!umCurrentUsername) return;
+  const db = DB.load();
+  const u = db.users[umCurrentUsername];
+  if(!u || u.role === 'admin') return;
+  u.banned = !u.banned;
+  DB.save();
+  document.getElementById('umStatus').innerHTML = u.banned
+    ? '<span class="badge banned">SUSPENDED</span>' : '<span class="badge approved">ACTIVE</span>';
+  document.getElementById('umBanBtn').innerText = u.banned ? 'Activate Account' : 'Suspend Account';
+  renderAdminUsers();
+  showBroadcast(u.banned ? 'error' : 'success', u.banned ? 'Account Suspended' : 'Account Activated',
+    `${u.username}'s account is now ${u.banned ? 'suspended' : 'active'}.`, { autoHideMs: 4000 });
+}
+function umSaveCustomPrices(){
+  if(!umCurrentUsername) return;
+  const db = DB.load();
+  const u = db.users[umCurrentUsername];
+  if(!u) return;
+  u.customPrices = u.customPrices || {};
+  document.querySelectorAll('#umPriceTable .um-custom-price').forEach(input => {
+    const key = input.dataset.key;
+    const val = input.value.trim();
+    if(val === ''){
+      delete u.customPrices[key]; // blank = no override, fall back to normal pricing rules
+    } else {
+      const n = parseFloat(val);
+      if(!isNaN(n) && n >= 0) u.customPrices[key] = n;
+    }
+  });
+  DB.save();
+  showBroadcast('success', 'Custom Pricing Saved', `Pricing overrides for ${u.username} have been updated.`, { autoHideMs: 4000 });
+}
+
+/* =====================================================================
+   MANAGE CATEGORIES — admin can create/rename/delete product categories.
+   Every category lives in db.categories as {id, name}; products reference
+   categories by id (see saveProductForm / renderPfCategoryOptions), and
+   the Buy Keys page builds its filter tabs straight from this same list
+   (see renderProductCategoryTabs), so changes here show up instantly in
+   both the product form and the user-facing filter bar.
+   ===================================================================== */
+/* Whatever category chips are checked in the product form right now — used
+   to preserve the admin's in-progress selection after add/rename/delete. */
+function getCheckedPfCategories(){
+  return Array.from(document.querySelectorAll('#pfCategoryBox input[type="checkbox"]:checked')).map(cb => cb.value);
+}
+/* Same idea as getCheckedPfCategories() above, for the platform chip box. */
+function getCheckedPfPlatforms(){
+  return Array.from(document.querySelectorAll('#pfPlatformBox input[type="checkbox"]:checked')).map(cb => cb.value);
+}
+function renderAdminCategories(){
+  const db = DB.load();
+  const wrap = document.getElementById('admCategoryList');
+  wrap.innerHTML = db.categories.length ? db.categories.map(c => {
+    const count = db.products.filter(p => (p.category||[]).includes(c.id)).length;
+    return `
+    <div class="cat-row">
+      <input type="text" class="finput" data-id="${c.id}" value="${escapeHtml(c.name)}">
+      <span style="color:#666;font-size:11px;white-space:nowrap;">${count} product${count===1?'':'s'}</span>
+      <button class="btn-mini" onclick="saveCategoryName('${c.id}')">Save</button>
+      <button class="btn-danger" onclick="deleteCategory('${c.id}')">Delete</button>
+    </div>`;
+  }).join('') : '<div class="empty-row">No categories yet. Add one above.</div>';
+}
+function addCategory(){
+  const input = document.getElementById('catNewName');
+  const name = input.value.trim();
+  if(!name){ alert('Enter a category name.'); return; }
+  const db = DB.load();
+  if(db.categories.some(c => c.name.toLowerCase() === name.toLowerCase())){
+    alert('That category already exists.');
+    return;
+  }
+  db.categories.push({ id: uid('cat'), name });
+  DB.save();
+  input.value = '';
+  renderAdminCategories();
+  renderPfCategoryOptions(getCheckedPfCategories()); // new category should show up in the product form right away
+  showBroadcast('success', 'Category Added', `"${name}" is now available for products.`, { autoHideMs: 4000 });
+}
+function saveCategoryName(id){
+  const db = DB.load();
+  const input = document.querySelector(`#admCategoryList input[data-id="${id}"]`);
+  const name = input.value.trim();
+  if(!name){ alert('Category name cannot be empty.'); renderAdminCategories(); return; }
+  if(db.categories.some(c => c.id !== id && c.name.toLowerCase() === name.toLowerCase())){
+    alert('Another category already has that name.');
+    renderAdminCategories();
+    return;
+  }
+  const cat = db.categories.find(c => c.id === id);
+  if(!cat) return;
+  cat.name = name;
+  DB.save();
+  renderAdminCategories();
+  renderAdminProducts();
+  renderPfCategoryOptions(getCheckedPfCategories());
+  showBroadcast('success', 'Category Renamed', `Category updated to "${name}".`, { autoHideMs: 4000 });
+}
+function deleteCategory(id){
+  const db = DB.load();
+  const cat = db.categories.find(c => c.id === id);
+  if(!cat) return;
+  if(!confirm(`Delete category "${cat.name}"? It will be removed from any products currently tagged with it.`)) return;
+  db.categories = db.categories.filter(c => c.id !== id);
+  db.products.forEach(p => { p.category = (p.category||[]).filter(cid => cid !== id); });
+  DB.save();
+  renderAdminCategories();
+  renderAdminProducts();
+  renderPfCategoryOptions(getCheckedPfCategories());
+  showBroadcast('success', 'Category Deleted', `"${cat.name}" has been removed.`, { autoHideMs: 4000 });
+}
+
+/* =====================================================================
+   MANAGE PLATFORMS — mirrors MANAGE CATEGORIES above exactly. Every
+   platform lives in db.platforms as {id, name}; the Buy Keys page builds
+   its Platform filter tabs straight from this list (see renderPlatformTabs
+   in the Buy Keys section), so add/rename/delete here shows up instantly
+   in the user-facing filter row.
+   ===================================================================== */
+function renderAdminPlatforms(){
+  const db = DB.load();
+  const wrap = document.getElementById('admPlatformList');
+  wrap.innerHTML = db.platforms.length ? db.platforms.map(pl => `
+    <div class="cat-row">
+      <input type="text" class="finput" data-id="${pl.id}" value="${escapeHtml(pl.name)}">
+      <button class="btn-mini" onclick="savePlatformName('${pl.id}')">Save</button>
+      <button class="btn-danger" onclick="deletePlatform('${pl.id}')">Delete</button>
+    </div>`).join('') : '<div class="empty-row">No platforms yet. Add one above.</div>';
+}
+function addPlatform(){
+  const input = document.getElementById('platNewName');
+  const name = input.value.trim();
+  if(!name){ alert('Enter a platform name.'); return; }
+  const db = DB.load();
+  if(db.platforms.some(p => p.name.toLowerCase() === name.toLowerCase())){
+    alert('That platform already exists.');
+    return;
+  }
+  db.platforms.push({ id: uid('plat'), name });
+  DB.save();
+  input.value = '';
+  renderAdminPlatforms();
+  renderPlatformTabs(); // reflect instantly if the Buy Keys page is already open
+  renderPfPlatformOptions(getCheckedPfPlatforms()); // new platform should show up in the product form right away
+  showBroadcast('success', 'Platform Added', `"${name}" is now available as a filter.`, { autoHideMs: 4000 });
+}
+function savePlatformName(id){
+  const db = DB.load();
+  const input = document.querySelector(`#admPlatformList input[data-id="${id}"]`);
+  const name = input.value.trim();
+  if(!name){ alert('Platform name cannot be empty.'); renderAdminPlatforms(); return; }
+  if(db.platforms.some(p => p.id !== id && p.name.toLowerCase() === name.toLowerCase())){
+    alert('Another platform already has that name.');
+    renderAdminPlatforms();
+    return;
+  }
+  const pl = db.platforms.find(p => p.id === id);
+  if(!pl) return;
+  pl.name = name;
+  DB.save();
+  renderAdminPlatforms();
+  renderPlatformTabs();
+  renderPfPlatformOptions(getCheckedPfPlatforms());
+  showBroadcast('success', 'Platform Renamed', `Platform updated to "${name}".`, { autoHideMs: 4000 });
+}
+function deletePlatform(id){
+  const db = DB.load();
+  const pl = db.platforms.find(p => p.id === id);
+  if(!pl) return;
+  if(!confirm(`Delete platform "${pl.name}"?`)) return;
+  db.platforms = db.platforms.filter(p => p.id !== id);
+  db.products.forEach(p => { p.platform = (p.platform||[]).filter(pid => pid !== id); });
+  DB.save();
+  if(typeof currentPlatformFilter !== 'undefined' && currentPlatformFilter === id) currentPlatformFilter = 'all';
+  renderAdminPlatforms();
+  renderPlatformTabs();
+  renderAdminProducts();
+  renderPfPlatformOptions(getCheckedPfPlatforms());
+  showBroadcast('success', 'Platform Deleted', `"${pl.name}" has been removed.`, { autoHideMs: 4000 });
+}
+
+/* ---- Products ---- */
+function addPriceRow(days, price, keys, resellerPrice){
+  const wrap = document.getElementById('pfPriceRows');
+  const row = document.createElement('div');
+  row.className = 'price-row-admin';
+  const stockCount = (keys||[]).length;
+  row.innerHTML = `
+    <input type="text" class="finput pf-days" placeholder="e.g. 7 Days" value="${days ? escapeHtml(days) : ''}">
+    <input type="number" class="finput pf-price" placeholder="Price ₹ (normal)" value="${price !== undefined ? price : ''}">
+    <input type="number" class="finput pf-reseller-price" placeholder="Reseller ₹ (optional)" value="${resellerPrice !== undefined && resellerPrice !== null ? resellerPrice : ''}" title="Leave blank to use the global reseller discount instead of a fixed price for this tier">
+    <button type="button" class="rm-price" onclick="this.parentElement.remove()">✕</button>
+    <div class="stock-box">
+      <textarea class="pf-stock" placeholder="Paste keys to ADD to stock, one per line" data-existing='${JSON.stringify(keys||[])}'></textarea>
+      <div class="stock-count">Current stock: <b>${stockCount}</b> key${stockCount===1?'':'s'} — text entered here will be added on top of this</div>
+    </div>
+  `;
+  wrap.appendChild(row);
+}
+/* Builds the category checkbox chips inside the product form, checking
+   whichever ones belong to the product currently being edited (if any). */
+function renderPfCategoryOptions(selectedIds){
+  selectedIds = selectedIds || [];
+  const db = DB.load();
+  const box = document.getElementById('pfCategoryBox');
+  if(!db.categories.length){
+    box.innerHTML = '<div class="empty-row" style="margin:0;padding:10px 0;">No categories yet — create one in the "Categories" tab first.</div>';
+    return;
+  }
+  box.innerHTML = db.categories.map(c => `
+    <label class="pf-cat-chip ${selectedIds.includes(c.id) ? 'checked' : ''}">
+      <input type="checkbox" value="${c.id}" ${selectedIds.includes(c.id) ? 'checked' : ''} onchange="this.closest('.pf-cat-chip').classList.toggle('checked', this.checked)">
+      ${escapeHtml(c.name)}
+    </label>
+  `).join('');
+}
+/* Builds the platform checkbox chips inside the product form — same component
+   as renderPfCategoryOptions() above (same .pf-cat-chip markup/CSS, same
+   checked-class toggle behavior), just pointed at #pfPlatformBox and
+   db.platforms instead of #pfCategoryBox and db.categories. This is the
+   "reuse the existing User-side Category/Platform component" piece: the
+   Buy Keys page's Platform filter row (renderPlatformTabs) and this admin
+   chip list both read from the exact same db.platforms list, so a platform
+   added here (or in Filter Dashboard → Platforms) shows up in both places
+   immediately. */
+function renderPfPlatformOptions(selectedIds){
+  selectedIds = selectedIds || [];
+  const db = DB.load();
+  const box = document.getElementById('pfPlatformBox');
+  if(!db.platforms.length){
+    box.innerHTML = '<div class="empty-row" style="margin:0;padding:10px 0;">No platforms yet — add one in Filter Dashboard → Platform Filter first.</div>';
+    return;
+  }
+  box.innerHTML = db.platforms.map(pl => `
+    <label class="pf-cat-chip ${selectedIds.includes(pl.id) ? 'checked' : ''}">
+      <input type="checkbox" value="${pl.id}" ${selectedIds.includes(pl.id) ? 'checked' : ''} onchange="this.closest('.pf-cat-chip').classList.toggle('checked', this.checked)">
+      ${escapeHtml(pl.name)}
+    </label>
+  `).join('');
+}
+function resetProductForm(){
+  document.getElementById('pfId').value = '';
+  document.getElementById('pfTitle').value = '';
+  renderPfCategoryOptions([]);
+  renderPfPlatformOptions([]);
+  document.getElementById('pfThumbnail').value = '';
+  document.getElementById('pfVideo').value = '';
+  document.getElementById('pfFeatures').value = '';
+  document.getElementById('pfUpdateLink').value = '#';
+  document.getElementById('pfFeedbackLink').value = '#';
+  document.getElementById('pfPriceRows').innerHTML = '';
+  clearUpload('thumbnail');
+  clearUpload('video');
+  addPriceRow();
+}
+function editProduct(id){
+  const db = DB.load();
+  const p = db.products.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('pfId').value = p.id;
+  document.getElementById('pfTitle').value = p.title;
+  renderPfCategoryOptions(p.category || []);
+  renderPfPlatformOptions(p.platform || []);
+  document.getElementById('pfThumbnail').value = p.thumbnail;
+  document.getElementById('pfVideo').value = p.video;
+  document.getElementById('pfFeatures').value = p.features.join(', ');
+  document.getElementById('pfUpdateLink').value = p.updateLink;
+  document.getElementById('pfFeedbackLink').value = p.feedbackLink;
+  clearUpload('thumbnail'); clearUpload('video');
+  if(p.thumbnail) showMediaPreviewFromValue('thumbnail', p.thumbnail);
+  if(p.video) showMediaPreviewFromValue('video', p.video);
+  document.getElementById('pfPriceRows').innerHTML = '';
+  p.prices.forEach(pr => addPriceRow(pr.days, pr.price, pr.keys, pr.resellerPrice));
+  document.getElementById('adminPane-products').scrollIntoView({behavior:'smooth'});
+}
+function saveProductForm(){
+  const db = DB.load();
+  const id = document.getElementById('pfId').value || uid('p');
+  const title = document.getElementById('pfTitle').value.trim();
+  if(!title){ alert('Title is required.'); return; }
+
+  const prices = [];
+  document.querySelectorAll('#pfPriceRows .price-row-admin').forEach(row => {
+    const days = row.querySelector('.pf-days').value.trim();
+    const price = parseFloat(row.querySelector('.pf-price').value);
+    if(!days || isNaN(price)) return;
+    const resellerPriceRaw = row.querySelector('.pf-reseller-price').value.trim();
+    const resellerPrice = resellerPriceRaw === '' ? null : parseFloat(resellerPriceRaw);
+    const stockTextarea = row.querySelector('.pf-stock');
+    const existing = JSON.parse(stockTextarea.dataset.existing || '[]');
+    const newKeys = stockTextarea.value.split('\n').map(s=>s.trim()).filter(Boolean);
+    prices.push({ days, price, resellerPrice: (resellerPrice === null || isNaN(resellerPrice)) ? null : resellerPrice, keys: existing.concat(newKeys) });
+  });
+  if(prices.length === 0){ alert('Add at least one price tier.'); return; }
+
+  const productData = {
+    id,
+    category: Array.from(document.querySelectorAll('#pfCategoryBox input[type="checkbox"]:checked')).map(cb => cb.value),
+    platform: Array.from(document.querySelectorAll('#pfPlatformBox input[type="checkbox"]:checked')).map(cb => cb.value),
+    title,
+    thumbnail: document.getElementById('pfThumbnail').value.trim(),
+    video: document.getElementById('pfVideo').value.trim(),
+    features: document.getElementById('pfFeatures').value.split(',').map(s=>s.trim()).filter(Boolean),
+    prices,
+    updateLink: document.getElementById('pfUpdateLink').value.trim() || '#',
+    feedbackLink: document.getElementById('pfFeedbackLink').value.trim() || '#',
+    enabled: true
+  };
+
+  const idx = db.products.findIndex(p=>p.id===id);
+  if(idx >= 0){
+    const old = db.products[idx];
+    // If this edit replaced an uploaded image/video, delete the old IndexedDB blob so it doesn't orphan.
+    ['thumbnail','video'].forEach(field => {
+      const oldVal = old[field];
+      if(oldVal && oldVal.startsWith(MEDIA_PREFIX) && oldVal !== productData[field]) mediaDelete(oldVal.slice(MEDIA_PREFIX.length));
+    });
+    productData.enabled = old.enabled;
+    db.products[idx] = productData;
+  } else {
+    db.products.push(productData);
+  }
+
+  DB.save();
+  // These uploads are now committed to a saved product — clear the "pending" flags
+  // so resetProductForm()'s cleanup doesn't delete the files we just kept.
+  pendingMediaKeys = { thumbnail: null, video: null };
+  resetProductForm();
+  renderAdminProducts();
+  alert('✅ Product saved.');
+}
+function adminToggleProductEnabled(id){
+  const db = DB.load();
+  const p = db.products.find(x=>x.id===id);
+  p.enabled = p.enabled === false ? true : false;
+  DB.save();
+  renderAdminProducts();
+}
+function adminDeleteProduct(id){
+  if(!confirm('Delete this product permanently?')) return;
+  const db = DB.load();
+  const p = db.products.find(x=>x.id===id);
+  if(p){
+    [p.thumbnail, p.video].forEach(v => { if(v && v.startsWith(MEDIA_PREFIX)) mediaDelete(v.slice(MEDIA_PREFIX.length)); });
+  }
+  db.products = db.products.filter(p=>p.id!==id);
+  DB.save();
+  renderAdminProducts();
+}
+function renderAdminProducts(){
+  const db = DB.load();
+  const tbody = document.querySelector('#admProductsTable tbody');
+  tbody.innerHTML = db.products.length ? db.products.map(p => {
+    const totalStock = p.prices.reduce((s,pr)=>s+(pr.keys?pr.keys.length:0),0);
+    const lowStock = p.prices.some(pr=>(pr.keys?pr.keys.length:0) === 0);
+    return `
+    <tr>
+      <td>${escapeHtml(p.title)}</td>
+      <td>${p.prices.length} tier${p.prices.length===1?'':'s'} / <span style="color:${lowStock?'#ff0040':'#00ff88'};font-weight:700;">${totalStock} key${totalStock===1?'':'s'}</span></td>
+      <td>${p.enabled === false ? '<span class="badge rejected">DISABLED</span>' : '<span class="badge approved">ENABLED</span>'}</td>
+      <td>
+        <button class="btn-mini" onclick="editProduct('${p.id}')">Edit</button>
+        <button class="btn-mini" onclick="adminToggleProductEnabled('${p.id}')">${p.enabled===false?'Enable':'Disable'}</button>
+        <button class="btn-danger" onclick="adminDeleteProduct('${p.id}')">Delete</button>
+      </td>
+    </tr>
+  `;}).join('') : '<tr><td colspan="4" class="empty-row">No products yet</td></tr>';
+}
+
+/* ---- Deposits ---- */
+function renderAdminDeposits(){
+  const db = DB.load();
+  const tbody = document.querySelector('#admDepositsTable tbody');
+  const rows = [...db.deposits].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  tbody.innerHTML = rows.length ? rows.map(d => `
+    <tr>
+      <td>${escapeHtml(d.username)}</td><td>${money(d.amount)}</td><td>${escapeHtml(d.method)}</td><td>${escapeHtml(d.utr||'-')}</td>
+      <td><span class="badge ${d.status}">${d.status.toUpperCase()}</span></td>
+      <td>${d.status==='pending' ? `
+        <button class="btn-mini" onclick="adminApproveDeposit('${d.id}')">Approve</button>
+        <button class="btn-danger" onclick="adminRejectDeposit('${d.id}')">Reject</button>` : '-'}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="6" class="empty-row">No deposit requests</td></tr>';
+}
+function adminApproveDeposit(id){
+  const db = DB.load();
+  const d = db.deposits.find(x=>x.id===id);
+  const u = db.users[d.username];
+  if(!u){ alert('User not found.'); return; }
+  u.balance = Math.round((u.balance + d.amount) * 100) / 100;
+  d.status = 'approved';
+  DB.save();
+  renderAdminDeposits();
+  renderAdminOverview();
+  renderAdminUsers();
+}
+function adminRejectDeposit(id){
+  const db = DB.load();
+  const d = db.deposits.find(x=>x.id===id);
+  d.status = 'rejected';
+  DB.save();
+  renderAdminDeposits();
+  renderAdminOverview();
+}
+
+/* ---- Orders & Keys (search purchase history by user / product / date / key) ---- */
+function renderAdminOrders(){
+  const db = DB.load();
+
+  // Keep the product filter dropdown in sync with current products.
+  const select = document.getElementById('admOrderProduct');
+  if(select){
+    const prevVal = select.value;
+    select.innerHTML = '<option value="">All products</option>' + db.products.map(p=>`<option value="${p.id}">${escapeHtml(p.title)}</option>`).join('');
+    select.value = prevVal;
+  }
+
+  const userQ = (document.getElementById('admOrderUser').value || '').trim().toLowerCase();
+  const productId = document.getElementById('admOrderProduct').value;
+  const fromVal = document.getElementById('admOrderFrom').value;
+  const toVal = document.getElementById('admOrderTo').value;
+  const keyQ = (document.getElementById('admOrderKey').value || '').trim().toLowerCase();
+
+  let rows = [...db.orders];
+  if(userQ) rows = rows.filter(o => o.username.toLowerCase().includes(userQ));
+  if(productId) rows = rows.filter(o => o.productId === productId);
+  if(fromVal) rows = rows.filter(o => new Date(o.date) >= new Date(fromVal + ' 00:00'));
+  if(toVal) rows = rows.filter(o => new Date(o.date) <= new Date(toVal + ' 23:59'));
+  if(keyQ) rows = rows.filter(o => (o.keys||[o.key]).some(k => (k||'').toLowerCase().includes(keyQ)));
+
+  rows.sort((a,b)=> new Date(b.date)-new Date(a.date));
+
+  const tbody = document.querySelector('#admOrdersTable tbody');
+  tbody.innerHTML = rows.length ? rows.map(o => {
+    const keys = o.keys && o.keys.length ? o.keys : (o.key ? [o.key] : []);
+    const keysHtml = keys.map(k => `${escapeHtml(k)}<i class="fa fa-copy mini-copy" onclick="copyKeyByLookup(this)" data-key="${escapeHtml(k)}"></i>`).join('<br>');
+    return `<tr>
+      <td>${o.date}</td><td>${escapeHtml(o.username)}</td><td>${escapeHtml(o.productTitle)}</td>
+      <td>${escapeHtml(o.days)}</td><td>${o.qty}</td><td>${money(o.total)}</td>
+      <td>${keysHtml || '-'}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" class="empty-row">No matching orders</td></tr>';
+}
+function clearAdminOrderSearch(){
+  document.getElementById('admOrderUser').value = '';
+  document.getElementById('admOrderProduct').value = '';
+  document.getElementById('admOrderFrom').value = '';
+  document.getElementById('admOrderTo').value = '';
+  document.getElementById('admOrderKey').value = '';
+  renderAdminOrders();
+}
+
+/* ---- Tickets ---- */
+function renderAdminTickets(){
+  const db = DB.load();
+  const rows = [...db.tickets].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  document.getElementById('admTicketsList').innerHTML = rows.length ? rows.map(t => `
+    <div class="ticket-item">
+      <div class="t-head"><span class="t-subject">${escapeHtml(t.username)}: ${escapeHtml(t.subject)}</span><span class="badge ${t.status}">${t.status.toUpperCase()}</span></div>
+      <div class="t-msg">${escapeHtml(t.message)}</div>
+      ${t.reply ? `<div class="t-reply"><b>Reply sent:</b> ${escapeHtml(t.reply)}</div>` : ''}
+      <div class="n-time">${t.date}</div>
+      ${t.status==='open' ? `
+        <div style="margin-top:8px;display:flex;gap:8px;">
+          <button class="btn-mini" onclick="adminReplyTicket('${t.id}')">Reply</button>
+          <button class="btn-danger" onclick="adminCloseTicket('${t.id}')">Close</button>
+        </div>` : ''}
+    </div>
+  `).join('') : '<div class="empty-row">No tickets</div>';
+}
+function adminReplyTicket(id){
+  const db = DB.load();
+  const t = db.tickets.find(x=>x.id===id);
+  const reply = prompt('Write your reply to this ticket:', t.reply || '');
+  if(reply === null) return;
+  t.reply = reply;
+  DB.save();
+  renderAdminTickets();
+}
+function adminCloseTicket(id){
+  const db = DB.load();
+  const t = db.tickets.find(x=>x.id===id);
+  t.status = 'closed';
+  DB.save();
+  renderAdminTickets();
+  renderAdminOverview();
+}
+
+/* ---- Leaderboard (Top Sellers) ---- */
+function addSellerRow(name, spend){
+  const wrap = document.getElementById('admSellerRows');
+  const row = document.createElement('div');
+  row.className = 'price-row-admin';
+  row.innerHTML = `
+    <input type="text" class="finput sl-name" placeholder="@username" value="${name?escapeHtml(name):''}">
+    <input type="number" class="finput sl-spend" placeholder="Total spend" value="${spend!==undefined?spend:''}">
+    <button type="button" class="rm-price" onclick="this.parentElement.remove()">✕</button>
+  `;
+  wrap.appendChild(row);
+}
+function renderAdminSellers(){
+  const db = DB.load();
+  const wrap = document.getElementById('admSellerRows');
+  wrap.innerHTML = '';
+  db.sellers.forEach(s => addSellerRow(s.name, s.spend));
+}
+function saveSellerRows(){
+  const db = DB.load();
+  const sellers = [];
+  document.querySelectorAll('#admSellerRows .price-row-admin').forEach(row => {
+    const name = row.querySelector('.sl-name').value.trim();
+    const spend = parseFloat(row.querySelector('.sl-spend').value);
+    if(name && !isNaN(spend)) sellers.push({name, spend});
+  });
+  db.sellers = sellers;
+  DB.save();
+  alert('✅ Leaderboard saved.');
+}
+
+/* ---- Site Settings ---- */
+function renderAdminSettingsForm(){
+  const db = DB.load();
+  document.getElementById('admUpiId').value = db.settings.upiId;
+  document.getElementById('admTelegramGroup').value = db.settings.telegramGroup;
+  document.getElementById('admTelegramFabLink').value = db.settings.telegramFabLink || '';
+  document.getElementById('admNoticeText').value = db.settings.noticeText;
+  document.getElementById('admStoryText').value = db.settings.storyText;
+  const rd = db.settings.resellerDiscount || { type:'percent', value:0 };
+  document.getElementById('admResellerDiscountType').value = rd.type;
+  document.getElementById('admResellerDiscountValue').value = rd.value;
+  document.getElementById('admMaintenanceMode').value = db.settings.maintenanceMode ? 'on' : 'off';
+  document.getElementById('admMaintenanceTitle').value = db.settings.maintenanceTitle || '';
+  document.getElementById('admMaintenanceMessage').value = db.settings.maintenanceMessage || '';
+}
+function saveSiteSettings(){
+  const db = DB.load();
+  db.settings.upiId = document.getElementById('admUpiId').value.trim();
+  db.settings.telegramGroup = document.getElementById('admTelegramGroup').value.trim();
+  db.settings.telegramFabLink = document.getElementById('admTelegramFabLink').value.trim();
+  db.settings.noticeText = document.getElementById('admNoticeText').value.trim();
+  db.settings.storyText = document.getElementById('admStoryText').value;
+  DB.save();
+  alert('✅ Site settings saved.');
+  renderDashboardHome();
+}
+/** Saves Maintenance Mode separately (its own explicit save action), since
+ *  flipping it ON immediately changes what every non-admin user sees. */
+function saveMaintenanceSettings(){
+  const db = DB.load();
+  db.settings.maintenanceMode = document.getElementById('admMaintenanceMode').value === 'on';
+  db.settings.maintenanceTitle = document.getElementById('admMaintenanceTitle').value.trim() || '⚠️ Bot Under Maintenance';
+  db.settings.maintenanceMessage = document.getElementById('admMaintenanceMessage').value;
+  DB.save();
+  applyMaintenanceMode(); // re-evaluate immediately in case the admin is looking at this in one tab and the app in another
+  showBroadcast(
+    db.settings.maintenanceMode ? 'error' : 'success',
+    db.settings.maintenanceMode ? 'Maintenance Mode ON' : 'Maintenance Mode OFF',
+    db.settings.maintenanceMode ? 'Regular users will now see the maintenance page.' : 'The app is now visible to users again.',
+    { autoHideMs: 5000 }
+  );
+}
+/** Opens the admin-configured Telegram link for the floating button. Falls
+ *  back to the original Support Tickets shortcut only if no link has been
+ *  set yet, so the button is never dead on a fresh install. */
+function openTelegramFab(){
+  const db = DB.load();
+  const link = (db.settings.telegramFabLink || '').trim();
+  if(link) window.open(link, '_blank');
+  else showSection('supportSection');
+}
+/** Saves the global reseller discount separately from the rest of Site
+ *  Settings, since it affects live pricing and benefits from its own
+ *  explicit save action + confirmation. */
+function saveResellerDiscount(){
+  const db = DB.load();
+  const type = document.getElementById('admResellerDiscountType').value;
+  const value = parseFloat(document.getElementById('admResellerDiscountValue').value);
+  if(isNaN(value) || value < 0){ alert('Enter a valid, non-negative discount value.'); return; }
+  db.settings.resellerDiscount = { type, value };
+  DB.save();
+  showBroadcast('success', 'Reseller Discount Saved', `All resellers now get ${type === 'percent' ? value + '% off' : '₹' + value + ' off'} products without their own custom pricing.`, { autoHideMs: 5000 });
+}
+function postNotice(){
+  const text = document.getElementById('admNewNotice').value.trim();
+  if(!text){ alert('Write something first.'); return; }
+  const db = DB.load();
+  db.notices.push({ id: uid('nt'), text, date: nowStr() });
+  DB.save();
+  document.getElementById('admNewNotice').value = '';
+  alert('✅ Notice posted to all users.');
+}
+
+/* =====================================================================
+   SIDEBAR / DOT-MENU UI (unchanged behavior from the original file)
+   ===================================================================== */
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('active'); }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('active'); }
+document.querySelectorAll('.sidebar .menu-item').forEach(function(item){
+  item.addEventListener('click', closeSidebar, true);
+});
+function toggleDotMenu(){ document.getElementById('dotMenu').classList.toggle('active'); }
+window.onclick = function(e){
+  if(!e.target.closest('.dots')) document.getElementById('dotMenu').classList.remove('active');
+};
+</script>
+
+</body>
+</html>
